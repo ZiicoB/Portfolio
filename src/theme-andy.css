@@ -1,0 +1,122 @@
+/* Visual direction: inspired by Andy Wong's dark, crisp developer portfolio.
+   No decorative shadows, gradients or light blooms. Project imagery keeps its own accent. */
+html[data-theme="night"]{
+  --bg:#0b0e17;
+  --nav:#0b0e17;
+  --surface:#171b29;
+  --surface-2:#202534;
+  --surface-3:#141824;
+  --card:#171b29;
+  --border:rgba(194,199,222,.21);
+  --border-soft:rgba(194,199,222,.13);
+  --text:#f3f5fd;
+  --muted:#bbc1d2;
+  --soft:#929bb1;
+  --accent:#b99cff;
+  --accent-2:#b99cff;
+  --accent-solid:#8053ff;
+  --accent-solid-hover:#936eff;
+  --button-primary:#8053ff;
+  --button-primary-hover:#936eff;
+  --button-primary-text:#fff;
+  --project-divider:rgba(194,199,222,.36);
+  --hex-off:#33394f;
+}
+html[data-theme="amethyst"]{
+  --bg:#171222;
+  --nav:#171222;
+  --surface:#211b30;
+  --surface-2:#30283d;
+  --surface-3:#1b1628;
+  --card:#211b30;
+  --border:rgba(204,188,228,.22);
+  --border-soft:rgba(204,188,228,.14);
+  --accent:#c4a8ff;
+  --accent-2:#c4a8ff;
+  --accent-solid:#885dff;
+  --accent-solid-hover:#a17eff;
+  --button-primary:#885dff;
+  --button-primary-hover:#a17eff;
+  --project-divider:rgba(204,188,228,.34);
+}
+html[data-theme="light"]{
+  --bg:#f6f5f9;
+  --nav:#f6f5f9;
+  --surface:#ffffff;
+  --surface-2:#efedf5;
+  --surface-3:#f0eff5;
+  --card:#ffffff;
+  --accent:#6744b4;
+  --accent-2:#6744b4;
+  --accent-solid:#744de0;
+  --accent-solid-hover:#5f39bc;
+  --button-primary:#744de0;
+  --button-primary-hover:#5f39bc;
+}
+.brand-monogram{font-size:26px;font-weight:800;letter-spacing:-.1em;color:var(--text)}
+.brand-monogram span{color:var(--accent)}
+.hero .accent-line{color:var(--accent);-webkit-text-fill-color:currentColor;background:none}
+.hero .code-card{background:var(--surface);border-color:var(--border);box-shadow:none;transform:none}
+.hero .code-card pre{color:var(--muted)}
+.btn-primary{background:var(--accent-solid);color:#fff;box-shadow:none}
+.btn-primary:hover{background:var(--accent-solid-hover)}
+.info-card:nth-child(1){background:#14294d;border-color:#355789}
+.info-card:nth-child(2){background:#0b393b;border-color:#176d66}
+.info-card:nth-child(3){background:#2b2048;border-color:#664a91}
+.info-card:nth-child(1) li{background:#10213f}
+.info-card:nth-child(2) li{background:#082f34}
+.info-card:nth-child(3) li{background:#211a3a}
+.info-card:nth-child(1) li b{color:#69b5ff}
+.info-card:nth-child(2) li b{color:#45dac8}
+.info-card:nth-child(3) li b{color:#c7a0ff}
+.info-card .info-icon{background:rgba(255,255,255,.075)}
+html[data-theme="light"] .info-card:nth-child(1){background:#edf3ff;border-color:#c2d8ff}
+html[data-theme="light"] .info-card:nth-child(2){background:#e8f7f4;border-color:#b8ded9}
+html[data-theme="light"] .info-card:nth-child(3){background:#f0e9fa;border-color:#d4c4ea}
+html[data-theme="light"] .info-card:nth-child(1) li{background:#e2ecfb}
+html[data-theme="light"] .info-card:nth-child(2) li{background:#d7f0eb}
+html[data-theme="light"] .info-card:nth-child(3) li{background:#e9dff5}
+html[data-theme="light"] .info-card li b{color:#5b4a85}
+html[data-theme="light"] .info-card .info-icon{background:rgba(30,32,44,.05)}
+/* make colors flat as requested: shared layout CSS remains unchanged */
+.project-card,.info-card,.road-item,.contact-form-card,.contact-side-card,.skill-card{box-shadow:none}
+.project-thumb{background:var(--project-color)}
+.project-card:nth-child(1) .project-thumb,.project-card:nth-child(2) .project-thumb,.project-card:nth-child(3) .project-thumb{background:var(--project-color)}
+.project-actions{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--project-divider)}
+.project-action{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);font-weight:600;font-size:14px;text-align:center}
+.project-action+.project-action{border-left:1px solid var(--project-divider)}
+.project-action.demo:not(:disabled):hover{background:rgba(145,104,255,.16);color:var(--accent)}
+.project-action.github:not(:disabled):hover{background:rgba(194,199,222,.11);color:var(--text)}
+.project-action:disabled{opacity:.56;cursor:not-allowed}
+.tech-tag{border-radius:6px!important;padding:5px 10px!important}
+.project-technologies{border-top:1px solid var(--border);padding-top:16px;margin-top:12px}
+.skill-tab{display:inline-flex;align-items:center;gap:8px}
+.category-dot{width:7px;height:7px;border-radius:50%;background:var(--category-color,var(--accent));display:inline-block}
+.category-language{--category-color:var(--skill-language)}
+.category-frontend{--category-color:var(--skill-frontend)}
+.category-backend{--category-color:var(--skill-backend)}
+.category-database{--category-color:var(--skill-database)}
+.category-dev{--category-color:var(--skill-dev)}
+.category-testing{--category-color:var(--skill-testing)}
+.category-ai{--category-color:var(--skill-ai)}
+.skill-tab.active{background:var(--surface-2);color:var(--text);border-color:var(--category-color)}
+.skill-card{border-left:3px solid var(--category-color,var(--accent))}
+.skills-grid[data-category="language"]{--category-color:var(--skill-language)}
+.skills-grid[data-category="frontend"]{--category-color:var(--skill-frontend)}
+.skills-grid[data-category="backend"]{--category-color:var(--skill-backend)}
+.skills-grid[data-category="database"]{--category-color:var(--skill-database)}
+.skills-grid[data-category="dev"]{--category-color:var(--skill-dev)}
+.skills-grid[data-category="testing"]{--category-color:var(--skill-testing)}
+.skills-grid[data-category="ai"]{--category-color:var(--skill-ai)}
+.skills-grid .hex.active{background:var(--category-color)}
+.project-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#fff;background:rgba(8,10,20,.24);border-radius:9px;height:100%;width:100%;padding:20px}
+.project-placeholder-name{font-size:18px;font-weight:700}
+.project-placeholder-sub{font-size:12px;opacity:.8}
+.project-shot{display:block;width:100%;height:100%;object-fit:contain;border-radius:8px}
+.avatar-core{background:#31323e;color:#aeb0c1}
+@media(max-width:550px){
+  .hero .hero-visual{min-height:220px}
+  .code-card{width:100%}
+  .project-actions .project-action{font-size:13px;padding:8px 6px}
+  .info-card{padding:20px}
+}
