@@ -8,6 +8,7 @@ import {
 
 const skillSections: SkillCategory[] = ['language','frontend','backend','database','dev','testing','ai'];
 const socialKeys = ['linkedin','github'] as const;
+const heroSocialKeys = ['linkedin','github','x'] as const;
 
 function storedChoice<T extends string>(key:string, allowed: readonly T[], fallback:T):T {
   try {
@@ -25,6 +26,9 @@ function safeExternalUrl(value:string):string | null {
 function Icon({name,size=18}:{name:string;size?:number}){
   const props = {width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round' as const,strokeLinejoin:'round' as const,'aria-hidden':true as const};
   switch(name){
+    case 'x': return <svg {...props} fill="currentColor" stroke="none"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>;
+    case 'send': return <svg {...props}><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>;
+    case 'layers': return <svg {...props}><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>;
     case 'github': return <svg {...props} fill="currentColor" stroke="none"><path d="M12 .85a11.15 11.15 0 0 0-3.525 21.728c.557.102.761-.243.761-.539 0-.266-.01-.97-.015-1.906-3.097.673-3.75-1.493-3.75-1.493-.507-1.29-1.237-1.635-1.237-1.635-1.01-.69.076-.677.076-.677 1.118.079 1.706 1.148 1.706 1.148.994 1.703 2.607 1.211 3.242.927.101-.72.39-1.211.709-1.488-2.472-.281-5.072-1.236-5.072-5.509 0-1.217.436-2.211 1.147-2.991-.116-.282-.497-1.415.11-2.951 0 0 .935-.299 3.066 1.142A10.69 10.69 0 0 1 12 6.224c.949.005 1.904.129 2.795.376 2.13-1.441 3.064-1.142 3.064-1.142.609 1.536.227 2.669.112 2.95.713.781 1.145 1.775 1.145 2.992 0 4.283-2.604 5.224-5.084 5.5.4.346.754 1.027.754 2.07 0 1.497-.014 2.704-.014 3.07 0 .3.2.647.767.537A11.15 11.15 0 0 0 12 .85Z" /></svg>;
     case 'linkedin': return <svg {...props} fill="currentColor" stroke="none"><path d="M20.5 2H3.5C2.67 2 2 2.67 2 3.5v17C2 21.33 2.67 22 3.5 22h17c.83 0 1.5-.67 1.5-1.5v-17c0-.83-.67-1.5-1.5-1.5ZM8 18.5H5V9h3v9.5ZM6.5 7.7a1.74 1.74 0 1 1 0-3.48 1.74 1.74 0 0 1 0 3.48ZM19 18.5h-3V14c0-1.07-.02-2.44-1.49-2.44-1.5 0-1.73 1.16-1.73 2.36v4.58h-3V9h2.88v1.3h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.46 2 3.46 4.6v5.16Z"/></svg>;
     case 'moon':return <svg {...props}><path d="M20.4 14.7A8.8 8.8 0 0 1 9.3 3.6 8.8 8.8 0 1 0 20.4 14.7Z"/></svg>;
@@ -43,13 +47,215 @@ function Icon({name,size=18}:{name:string;size?:number}){
   }
 }
 
-function SocialButtons({onClick,compact=false}:{onClick:(kind:'linkedin'|'github')=>void;compact?:boolean}){
-  return <div className={compact?'footer-social':'hero-social'} aria-label="Redes sociais">
-    {socialKeys.map(key=><button className="social-chip" key={key} onClick={()=>onClick(key)} type="button">
-      <Icon name={key} size={17}/>{key==='github'?'GitHub':'LinkedIn'}
-    </button>)}
-  </div>;
+
+function HeroIllustration() {
+  return (
+    <div className="hero-illustration-wrapper" aria-hidden="true">
+      <div className="hero-glow-bg" />
+      <svg
+        viewBox="0 0 520 480"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="hero-illustration-svg"
+      >
+        <defs>
+          <linearGradient id="screen-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#4A65F6" />
+            <stop offset="100%" stopColor="#3041D9" />
+          </linearGradient>
+          <linearGradient id="phone-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2542C7" />
+            <stop offset="100%" stopColor="#1B2F99" />
+          </linearGradient>
+          <linearGradient id="cyan-box" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#00E5FF" />
+            <stop offset="100%" stopColor="#00B0FF" />
+          </linearGradient>
+          <filter id="gear-shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#000" floodOpacity="0.25" />
+          </filter>
+        </defs>
+
+        {/* Outer subtle glow backdrop card */}
+        <rect
+          x="10"
+          y="10"
+          width="500"
+          height="460"
+          rx="24"
+          fill="rgba(33, 30, 60, 0.45)"
+          stroke="rgba(147, 112, 219, 0.2)"
+          strokeWidth="1.5"
+        />
+
+        {/* Gear 1 - Top Right */}
+        <g transform="translate(380, 160)" fill="#EEF2FF" filter="url(#gear-shadow)" opacity="0.95">
+          <circle cx="0" cy="0" r="32" />
+          <circle cx="0" cy="0" r="14" fill="#2A244D" />
+          {/* Teeth */}
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => (
+            <rect
+              key={i}
+              x="-6"
+              y="-42"
+              width="12"
+              height="14"
+              rx="3"
+              transform={`rotate(${angle})`}
+            />
+          ))}
+        </g>
+
+        {/* Gear 2 - Bottom Left */}
+        <g transform="translate(140, 320)" fill="#EEF2FF" opacity="0.85">
+          <circle cx="0" cy="0" r="28" />
+          <circle cx="0" cy="0" r="12" fill="#2A244D" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => (
+            <rect
+              key={i}
+              x="-5"
+              y="-36"
+              width="10"
+              height="12"
+              rx="2.5"
+              transform={`rotate(${angle})`}
+            />
+          ))}
+        </g>
+
+        {/* Gear 3 - Middle Right small */}
+        <g transform="translate(425, 270)" fill="#E0E7FF" opacity="0.75">
+          <circle cx="0" cy="0" r="20" />
+          <circle cx="0" cy="0" r="8" fill="#2A244D" />
+          {[0, 60, 120, 180, 240, 300].map((angle, i) => (
+            <rect
+              key={i}
+              x="-4"
+              y="-26"
+              width="8"
+              height="10"
+              rx="2"
+              transform={`rotate(${angle})`}
+            />
+          ))}
+        </g>
+
+        {/* Desktop Monitor Stand Base */}
+        <path
+          d="M170 375 C170 365 350 365 350 375 L360 382 C360 386 160 386 160 382 Z"
+          fill="#D6E4FF"
+        />
+        {/* Monitor Leg */}
+        <path d="M242 320 L278 320 L288 370 L232 370 Z" fill="#ADC8FF" />
+
+        {/* Monitor Screen Frame */}
+        <rect
+          x="120"
+          y="150"
+          width="280"
+          height="180"
+          rx="18"
+          fill="#1A1C30"
+          stroke="#404670"
+          strokeWidth="6"
+        />
+
+        {/* Screen Display Inner */}
+        <rect x="130" y="160" width="260" height="152" rx="12" fill="url(#screen-grad)" />
+
+        {/* Top Floating Browser Tab Bar on Monitor */}
+        <rect x="145" y="172" width="130" height="14" rx="7" fill="rgba(0, 229, 255, 0.35)" />
+        <rect x="115" y="130" width="50" height="14" rx="7" fill="rgba(0, 229, 255, 0.45)" />
+
+        {/* Code Symbol Cyan Badge inside Screen */}
+        <g transform="translate(150, 240)">
+          <rect x="0" y="0" width="70" height="54" rx="14" fill="url(#cyan-box)" filter="url(#gear-shadow)" />
+          {/* < / > code icon */}
+          <path
+            d="M26 21 L18 27 L26 33"
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M44 21 L52 27 L44 33"
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M38 18 L32 36"
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* Settings / Gear Cyan Badge Top Left */}
+        <g transform="translate(100, 165)">
+          <rect x="0" y="0" width="60" height="50" rx="12" fill="url(#cyan-box)" filter="url(#gear-shadow)" />
+          {/* Gear icon */}
+          <circle cx="30" cy="25" r="9" fill="none" stroke="#FFFFFF" strokeWidth="3" />
+          {[0, 60, 120, 180, 240, 300].map((angle, i) => (
+            <rect
+              key={i}
+              x="28"
+              y="12"
+              width="4"
+              height="6"
+              rx="1.5"
+              fill="#FFFFFF"
+              transform={`rotate(${angle} 30 25)`}
+            />
+          ))}
+        </g>
+
+        {/* Cloud Download Cyan Badge Top Right */}
+        <g transform="translate(355, 120)">
+          <rect x="0" y="0" width="68" height="56" rx="14" fill="url(#cyan-box)" filter="url(#gear-shadow)" />
+          {/* Cloud */}
+          <path
+            d="M22 34 C19 34 17 32 17 29 C17 26.5 18.5 24.5 21 24 C21.5 20.5 24.5 18 28 18 C31.5 18 34 20 34.8 22.8 C35.8 22.3 37 22 38.5 22 C41.5 22 44 24.5 44 27.5 C44 28 43.8 28.5 43.5 29 C45 30 46 31.8 46 34 Z"
+            fill="#FFFFFF"
+          />
+          {/* Arrow Down */}
+          <path
+            d="M34 28 L34 44 M28 38 L34 44 L40 38"
+            stroke="#00B0FF"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+
+        {/* Mobile Phone Device on the Right */}
+        <g transform="translate(350, 230)" filter="url(#gear-shadow)">
+          <rect
+            x="0"
+            y="0"
+            width="64"
+            height="115"
+            rx="12"
+            fill="url(#phone-grad)"
+            stroke="#3B4DB5"
+            strokeWidth="3.5"
+          />
+          {/* Screen cyan square */}
+          <rect x="9" y="24" width="46" height="46" rx="9" fill="url(#cyan-box)" />
+          {/* Phone speaker notch */}
+          <rect x="24" y="6" width="16" height="3" rx="1.5" fill="rgba(255,255,255,0.4)" />
+        </g>
+
+        {/* Ground Soft Oval Shadow */}
+        <ellipse cx="280" cy="405" rx="140" ry="12" fill="rgba(20, 25, 50, 0.5)" />
+      </svg>
+    </div>
+  );
 }
+
+
 function TechTags({tags}:{tags:string[]}){
   return <div className="project-tags">{tags.map((tag)=><span key={tag} className={`tech-tag tech-${techFamily(tag)}`}>{tag}</span>)}</div>;
 }
@@ -88,6 +294,42 @@ function ProjectCard({project,lang,tr}:{project:PortfolioProject;lang:Locale;tr:
     </div>
   </article>;
 }
+const TYPEWRITER_PHRASES = [
+  'Desenvolvedor FullStack',
+  'Desenvolvedor Frontend',
+  'Desenvolvedor TypeScript',
+  'Entusiasta de Tecnologia',
+];
+
+function Typewriter({ phrases = TYPEWRITER_PHRASES }: { phrases?: readonly string[] }) {
+  const [text, setText] = useState('');
+  const [phraseIdx, setPhraseIdx] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const currentPhrase = phrases[phraseIdx % phrases.length];
+    const typingSpeed = isDeleting ? 40 : 80;
+    const pauseDelay = 1600;
+
+    if (!isDeleting && text === currentPhrase) {
+      const timeout = setTimeout(() => setIsDeleting(true), pauseDelay);
+      return () => clearTimeout(timeout);
+    }
+    if (isDeleting && text === '') {
+      setIsDeleting(false);
+      setPhraseIdx(prev => (prev + 1) % phrases.length);
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      setText(currentPhrase.substring(0, isDeleting ? text.length - 1 : text.length + 1));
+    }, typingSpeed);
+    return () => clearTimeout(timeout);
+  }, [text, isDeleting, phraseIdx, phrases]);
+
+  return <span className="typewriter-text">{text}<span className="typewriter-cursor" aria-hidden="true">|</span></span>;
+}
+
 function Hexes({level,label}:{level:number;label:string}){
   const valid=validLevel(level);
   return <div className="hex-rating" role="img" aria-label={`${label} — ${valid} / 5`}>
@@ -96,7 +338,7 @@ function Hexes({level,label}:{level:number;label:string}){
 }
 
 export default function App(){
-  const [lang,setLang] = useState<Locale>(()=>storedChoice('portfolio-language',['pt','en'] as const,'pt'));
+  const [lang,setLang] = useState<Locale>(()=>storedChoice('portfolio-language',['pt','en','fr','es'] as const,'en'));
   const [theme,setTheme] = useState<Theme>(()=>storedChoice('portfolio-theme',THEMES,'night'));
   const [panel,setPanel] = useState<Panel>('projects');
   const [projectFilter,setProjectFilter] = useState<ProjectKind>('personal');
@@ -171,23 +413,82 @@ export default function App(){
   const skillLabel=(key:SkillCategory)=>key==='language'?t('skillCategoryLanguages'):key==='dev'?t('skillCategoryTools'):key==='ai'?'IA':key.charAt(0).toUpperCase()+key.slice(1);
 
   return <>
-    <header className="site-header" id="topo">
-      <div className="container nav-wrap">
-        <a href="#inicio" className="brand" aria-label="AB — início"><span className="brand-monogram">A<span>B</span></span></a>
-        <nav className={navOpen?'main-nav open':'main-nav'} aria-label={lang==='pt'?'Navegação principal':'Main navigation'}>
+    <header className="navbar site-header" id="topo">
+      <div className="navbar-inner nav-wrap">
+        <div className="navbar-logo">
+          <a href="#inicio" className="brand" aria-label="AB — início"><span className="brand-monogram">A<span>B</span></span></a>
+        </div>
+        <nav className={navOpen ? 'navbar-menu main-nav open' : 'navbar-menu main-nav'} aria-label={lang==='pt'?'Navegação principal':'Main navigation'}>
           {nav.map(([id,key])=><a key={id} href={`#${id}`} className={activeNav===id?'nav-link active':'nav-link'} onClick={()=>setNavOpen(false)}>{t(key)}</a>)}
         </nav>
-        <div className="nav-actions">
-          <button type="button" className="icon-btn" onClick={cycleTheme} title={lang==='pt'?'Alternar tema':'Change theme'} aria-label={lang==='pt'?'Alternar tema':'Change theme'}><Icon name={theme==='night'?'moon':theme==='light'?'sun':'palette'} size={19}/></button>
+        <div className="navbar-actions nav-actions">
           <div className="lang-select">
-            <button className="lang-trigger" type="button" aria-expanded={languageOpen} aria-haspopup="true" onClick={()=>setLanguageOpen(v=>!v)}>
-              <span aria-hidden="true">{lang==='pt'?'🇧🇷':'🇬🇧'}</span><span className="lang-code">{lang.toUpperCase()}</span><span className="chevron">⌄</span>
+            <button
+              className="lang-trigger flag-only-trigger"
+              type="button"
+              aria-expanded={languageOpen}
+              aria-haspopup="true"
+              onClick={() => setLanguageOpen(v => !v)}
+              title={lang === 'pt' ? 'Mudar idioma' : 'Change language'}
+            >
+              <span className="flag-icon" aria-hidden="true">
+                {lang === 'en' ? (<svg width="20" height="15" viewBox="0 0 20 15" fill="none" className="flag-svg"><rect width="20" height="15" rx="2" fill="#012169"/><path d="M0 0L20 15M20 0L0 15" stroke="#FFFFFF" strokeWidth="2.2"/><path d="M0 0L20 15M20 0L0 15" stroke="#C8102E" strokeWidth="1.2"/><path d="M10 0V15M0 7.5H20" stroke="#FFFFFF" strokeWidth="4.2"/><path d="M10 0V15M0 7.5H20" stroke="#C8102E" strokeWidth="2.4"/></svg>) : lang === 'fr' ? (<svg width="20" height="15" viewBox="0 0 20 15" fill="none" className="flag-svg"><rect width="20" height="15" rx="2" fill="#FFFFFF"/><rect width="6.6" height="15" rx="1" fill="#002395"/><rect x="13.4" width="6.6" height="15" rx="1" fill="#ED2939"/></svg>) : lang === 'es' ? (<svg width="20" height="15" viewBox="0 0 20 15" fill="none" className="flag-svg"><rect width="20" height="15" rx="2" fill="#AA151B"/><rect y="3.75" width="20" height="7.5" fill="#F1BF00"/><circle cx="5.5" cy="7.5" r="1.5" fill="#AA151B"/></svg>) : (<svg width="20" height="15" viewBox="0 0 20 15" fill="none" className="flag-svg"><rect width="20" height="15" rx="2" fill="#009C3B"/><path d="M10 2L18 7.5L10 13L2 7.5Z" fill="#FFDF00"/><circle cx="10" cy="7.5" r="3" fill="#002776"/></svg>)}
+              </span>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={languageOpen ? 'chevron-svg open' : 'chevron-svg'}
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
             </button>
-            {languageOpen&&<div className="lang-menu">
-              <button className="lang-option" type="button" onClick={()=>{setLang('pt');setLanguageOpen(false)}}><span>🇧🇷</span>Português</button>
-              <button className="lang-option" type="button" onClick={()=>{setLang('en');setLanguageOpen(false)}}><span>🇬🇧</span>English</button>
-            </div>}
+            {languageOpen && (
+              <div className="lang-menu" role="menu">
+                <button
+                  className={lang === 'en' ? 'lang-option active' : 'lang-option'}
+                  type="button"
+                  onClick={() => { setLang('en'); setLanguageOpen(false); }}
+                >
+                  <span className="lang-flag">{<svg width="20" height="15" viewBox="0 0 20 15" fill="none" className="flag-svg"><rect width="20" height="15" rx="2" fill="#012169"/><path d="M0 0L20 15M20 0L0 15" stroke="#FFFFFF" strokeWidth="2.2"/><path d="M0 0L20 15M20 0L0 15" stroke="#C8102E" strokeWidth="1.2"/><path d="M10 0V15M0 7.5H20" stroke="#FFFFFF" strokeWidth="4.2"/><path d="M10 0V15M0 7.5H20" stroke="#C8102E" strokeWidth="2.4"/></svg>}</span>
+                  <span className="lang-name">Inglês</span>
+                </button>
+                <button
+                  className={lang === 'fr' ? 'lang-option active' : 'lang-option'}
+                  type="button"
+                  onClick={() => { setLang('fr'); setLanguageOpen(false); }}
+                >
+                  <span className="lang-flag">{<svg width="20" height="15" viewBox="0 0 20 15" fill="none" className="flag-svg"><rect width="20" height="15" rx="2" fill="#FFFFFF"/><rect width="6.6" height="15" rx="1" fill="#002395"/><rect x="13.4" width="6.6" height="15" rx="1" fill="#ED2939"/></svg>}</span>
+                  <span className="lang-name">Francês</span>
+                </button>
+                <button
+                  className={lang === 'es' ? 'lang-option active' : 'lang-option'}
+                  type="button"
+                  onClick={() => { setLang('es'); setLanguageOpen(false); }}
+                >
+                  <span className="lang-flag">{<svg width="20" height="15" viewBox="0 0 20 15" fill="none" className="flag-svg"><rect width="20" height="15" rx="2" fill="#AA151B"/><rect y="3.75" width="20" height="7.5" fill="#F1BF00"/><circle cx="5.5" cy="7.5" r="1.5" fill="#AA151B"/></svg>}</span>
+                  <span className="lang-name">Espanhol</span>
+                </button>
+                <button
+                  className={lang === 'pt' ? 'lang-option active' : 'lang-option'}
+                  type="button"
+                  onClick={() => { setLang('pt'); setLanguageOpen(false); }}
+                >
+                  <span className="lang-flag">{<svg width="20" height="15" viewBox="0 0 20 15" fill="none" className="flag-svg"><rect width="20" height="15" rx="2" fill="#009C3B"/><path d="M10 2L18 7.5L10 13L2 7.5Z" fill="#FFDF00"/><circle cx="10" cy="7.5" r="3" fill="#002776"/></svg>}</span>
+                  <span className="lang-name">Português</span>
+                </button>
+              </div>
+            )}
           </div>
+          <button type="button" className="icon-btn theme-toggle-btn" onClick={cycleTheme} title={lang==='pt'?'Alternar tema':'Change theme'} aria-label={lang==='pt'?'Alternar tema':'Change theme'}>
+            <Icon name={theme==='night'?'moon':theme==='light'?'sun':'palette'} size={19}/>
+          </button>
           <button type="button" className="icon-btn mobile-toggle" aria-expanded={navOpen} onClick={()=>setNavOpen(v=>!v)} aria-label={navOpen?'Fechar menu':'Abrir menu'}><Icon name={navOpen?'close':'menu'} size={21}/></button>
         </div>
       </div>
@@ -195,23 +496,62 @@ export default function App(){
     <main>
       <section className="section hero" id="inicio"><div className="container hero-grid">
         <div className="hero-copy">
-          <p className="mini-label">{t('heroMini')}</p>
-          <h1><span>{t('heroHello')}</span><span className="accent-line">{t('heroRole')}</span></h1>
-          <p className="hero-text">{t('heroText')}</p>
-          <div className="hero-cta">
-            <a className="btn btn-primary" href="#portfolio">{t('heroPrimary')}<Icon name="arrow"/></a>
-            <a className="btn btn-secondary" href="#contato">{t('heroSecondary')}<Icon name="arrow-right"/></a>
+          <div className="status-badge" role="status">
+            <span className="status-dot">
+              <span className="status-ping" aria-hidden="true" />
+            </span>
+            <span>{t('heroStatus')}</span>
           </div>
-          <SocialButtons onClick={socialClick}/>
+          <h1 className="hero-title">
+            <span className="hero-firstname">Adriano</span>
+            <span className="hero-lastname">Barnard</span>
+          </h1>
+          <div className="hero-typewriter-line">
+            <Typewriter />
+          </div>
+          <p className="hero-text">{t('heroText')}</p>
+          <div className="hero-social-icons">
+            {heroSocialKeys.map(key => (
+              <button
+                key={key}
+                type="button"
+                className="hero-social-btn social-button"
+                onClick={() => socialClick(key === 'x' ? 'github' : key)}
+                aria-label={key === 'github' ? 'GitHub' : key === 'linkedin' ? 'LinkedIn' : 'X (Twitter)'}
+              >
+                <Icon name={key} size={18} />
+              </button>
+            ))}
+          </div>
+          <div className="hero-cta">
+            <a className="btn btn-primary" href="#contato">
+              <Icon name="send" size={16} />
+              {t('heroSecondary')}
+            </a>
+          </div>
         </div>
-        <div className="hero-visual" aria-hidden="true"><div className="code-card"><div className="code-dots"><i/><i/><i/></div>
-          <pre>{`const developer = {\n  name: "Adriano Barnard",\n  role: "Front-end",\n  stack: ["React", "TypeScript"],\n  focus: "UI & UX"\n};`}</pre></div>
+        <div className="hero-visual">
+          <HeroIllustration />
         </div>
       </div></section>
       <section className="section about-section" id="sobre"><div className="container">
         <SectionHeading heading={t('aboutHeading')} subtitle={t('aboutSub')}/>
         <div className="about-top">
-          <div className="about-avatar"><div className="avatar-ring"><div className="avatar-core"><Icon name="image" size={50}/></div></div></div>
+          <div className="about-avatar">
+            <div className="avatar-wreath" aria-hidden="true">
+              <span className="wreath-ornament ornament-1" />
+              <span className="wreath-ornament ornament-2" />
+              <span className="wreath-ornament ornament-3" />
+              <span className="wreath-ornament ornament-4" />
+              <span className="wreath-ornament ornament-5" />
+              <span className="wreath-ornament ornament-6" />
+              <div className="avatar-ring">
+                <div className="avatar-core">
+                  <Icon name="image" size={50} />
+                </div>
+              </div>
+            </div>
+          </div>
           <div className="about-main"><h3>{t('aboutName')} <span className="gradient-text">{t('aboutSurname')}</span></h3>
             <strong className="about-role">{t('aboutRole')}</strong><p>{t('aboutText')}</p>
             <button className="btn btn-primary about-button" type="button" onClick={downloadResume}><Icon name="download"/>{t('aboutCta')}</button>
@@ -225,18 +565,46 @@ export default function App(){
           {(['projects','experience','skills'] as const).map((key)=><button type="button" key={key} role="tab" aria-selected={panel===key} className={panel===key?'portfolio-tab active':'portfolio-tab'} onClick={()=>setPanel(key)}>{t(key==='projects'?'portfolioTabProjects':key==='experience'?'portfolioTabExperience':'portfolioTabSkills')}</button>)}
         </div>
         {panel==='projects'&&<div className="portfolio-panel" role="tabpanel">
-          <div className="project-filters" role="group" aria-label={lang==='pt'?'Tipo de projeto':'Project type'}>
-            {(['company','personal'] as const).map(key=><button type="button" key={key} aria-pressed={projectFilter===key} className={projectFilter===key?'filter-btn active':'filter-btn'} onClick={()=>setProjectFilter(key)}><Icon name={key==='company'?'briefcase':'user'} size={16}/>{t(key)}</button>)}
+          <div className="project-segmented-switch" role="group" aria-label={lang==='pt'?'Tipo de projeto':'Project type'}>
+            {(['company','personal'] as const).map(key=><button type="button" key={key} aria-pressed={projectFilter===key} className={projectFilter===key?'segmented-btn active':'segmented-btn'} onClick={()=>setProjectFilter(key)}>{t(key)}</button>)}
           </div>
           <div className="project-grid">
-            {PROJECTS[projectFilter].length===0?<div className="project-empty"><h3>{t('emptyCompanyTitle')}</h3><p>{t('emptyCompanyText')}</p></div>:
-              PROJECTS[projectFilter].map(project=><ProjectCard key={project.title.pt} project={project} lang={lang} tr={t}/>)}
+            {PROJECTS[projectFilter].length === 0 ? (
+              <article className="project-card company-placeholder-card" style={{ '--project-color': '#7950D9' } as CSSProperties}>
+                <div className="project-thumb">
+                  <div className="project-placeholder" aria-label={t('emptyCompanyTitle')}>
+                    <Icon name="briefcase" size={26} />
+                    <span className="project-placeholder-name">{t('emptyCompanyTitle')}</span>
+                    <span className="project-placeholder-sub">{lang === 'pt' ? 'Em breve' : 'Coming soon'}</span>
+                  </div>
+                </div>
+                <div className="project-body">
+                  <h3>{t('emptyCompanyTitle')}</h3>
+                  <p>{t('emptyCompanyText')}</p>
+                  <div className="project-technologies">
+                    <TechTags tags={['Projetos', 'Clientes', 'Cases']} />
+                  </div>
+                </div>
+                <div className="project-actions">
+                  <button type="button" className="project-action demo" disabled title={t('missingLink')}>
+                    <Icon name="arrow" size={16} />
+                    {t('projectVisit')}
+                  </button>
+                  <button type="button" className="project-action github" disabled title={t('missingLink')}>
+                    <Icon name="github" size={16} />
+                    {t('projectCode')}
+                  </button>
+                </div>
+              </article>
+            ) : (
+              PROJECTS[projectFilter].map(project => <ProjectCard key={project.title.pt} project={project} lang={lang} tr={t} />)
+            )}
           </div>
         </div>}
         {panel==='experience'&&<div className="portfolio-panel" role="tabpanel"><div className="roadmap">
           {EXPERIENCE.map(item=><article className="road-item" key={item.title.pt}>
-            <span className="road-date">{item.date[lang]}</span><h3>{item.title[lang]}</h3><p className="road-role">{item.role[lang]}</p><p>{item.description[lang]}</p>
-            <ul className="road-points">{item.points[lang].map(point=><li key={point}>{point}</li>)}</ul>
+            <span className="road-date">{item.date[lang] || item.date.pt}</span><h3>{item.title[lang] || item.title.pt}</h3><p className="road-role">{item.role[lang] || item.role.pt}</p><p>{item.description[lang] || item.description.pt}</p>
+            <ul className="road-points">{(item.points[lang] || item.points.pt).map(point=><li key={point}>{point}</li>)}</ul>
             <div className="road-tech">{item.tech.map(tag=><span key={tag}>{tag}</span>)}</div>
           </article>)}
         </div></div>}
@@ -268,11 +636,7 @@ export default function App(){
         </aside>
       </div></section>
     </main>
-    <footer className="site-footer"><div className="container footer-inner">
-      <a href="#inicio" className="brand" aria-label="AB — início"><span className="brand-monogram">A<span>B</span></span></a>
-      <SocialButtons onClick={socialClick} compact/>
-      <a href="#topo" className="back-top">{t('backTop')}</a>
-    </div></footer>
+
     <div className={toast?'toast visible':'toast'} role="status" aria-live="polite">{toast}</div>
   </>;
 }

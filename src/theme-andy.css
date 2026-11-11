@@ -56,9 +56,9 @@ html[data-theme="light"]{
 .brand-monogram{font-size:26px;font-weight:800;letter-spacing:-.1em;color:var(--text)}
 .brand-monogram span{color:var(--accent)}
 .hero .accent-line{color:var(--accent);-webkit-text-fill-color:currentColor;background:none}
-.hero .code-card{background:var(--surface);border-color:var(--border);box-shadow:none;transform:none}
+.hero .code-card{background:var(--surface);border-color:var(--border)}
 .hero .code-card pre{color:var(--muted)}
-.btn-primary{background:var(--accent-solid);color:#fff;box-shadow:none}
+.btn-primary{background:var(--accent-solid);color:#fff}
 .btn-primary:hover{background:var(--accent-solid-hover)}
 .info-card:nth-child(1){background:#14294d;border-color:#355789}
 .info-card:nth-child(2){background:#0b393b;border-color:#176d66}
@@ -79,7 +79,7 @@ html[data-theme="light"] .info-card:nth-child(3) li{background:#e9dff5}
 html[data-theme="light"] .info-card li b{color:#5b4a85}
 html[data-theme="light"] .info-card .info-icon{background:rgba(30,32,44,.05)}
 /* make colors flat as requested: shared layout CSS remains unchanged */
-.project-card,.info-card,.road-item,.contact-form-card,.contact-side-card,.skill-card{box-shadow:none}
+
 .project-thumb{background:var(--project-color)}
 .project-card:nth-child(1) .project-thumb,.project-card:nth-child(2) .project-thumb,.project-card:nth-child(3) .project-thumb{background:var(--project-color)}
 .project-actions{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--project-divider)}
