@@ -2281,6 +2281,85 @@ html:has(.evidence-dialog[open]) {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
+.contact-honeypot {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.contact-form-card button[disabled] {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.captcha-popover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 6, 18, 0.72);
+  backdrop-filter: blur(6px);
+  animation: captcha-fade-in 0.18s ease-out;
+}
+
+@keyframes captcha-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.captcha-popover-bare {
+  max-width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.hcaptcha-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 78px;
+}
+
+.hcaptcha-loading {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #f4f4f8;
+}
+
+.hcaptcha-mount {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.contact-feedback {
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.contact-feedback.is-success {
+  background: color-mix(in srgb, var(--skill-testing) 16%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--skill-testing) 48%, var(--border));
+  color: var(--skill-testing);
+}
+
+.contact-feedback.is-error {
+  background: color-mix(in srgb, var(--skill-backend) 16%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--skill-backend) 48%, var(--border));
+  color: var(--skill-backend);
+}
+
 .contact-side-card {
   display: flex;
   flex-direction: column;

@@ -6,6 +6,7 @@ import {
   type Theme, type TranslationKey, type PortfolioProject
 } from './data';
 import { ChapterRail, scrollToChapterAligned, type ChapterItem } from './ChapterRail';
+import { HCaptchaWidget } from './HCaptchaWidget';
 import { HeroStudioPanel } from './HeroStudioPanel';
 import { ProjectCasePage } from './ProjectCasePage';
 import { ProjectShowcaseVisual } from './ProjectShowcaseVisual';
@@ -327,6 +328,12 @@ export default function App(){
   const [name,setName] = useState('');
   const [email,setEmail] = useState('');
   const [message,setMessage] = useState('');
+  const [botcheck,setBotcheck] = useState('');
+  const [sending,setSending] = useState(false);
+  const [showCaptcha,setShowCaptcha] = useState(false);
+  const [captchaToken,setCaptchaToken] = useState('');
+  const [captchaReset,setCaptchaReset] = useState(0);
+  const [contactFeedback,setContactFeedback] = useState<{kind:'success'|'error';text:string}|null>(null);
   const toastTimer=useRef<ReturnType<typeof setTimeout> | null>(null);
   const t = useCallback((key:TranslationKey)=>TRANSLATIONS[lang][key], [lang]);
   const notify=useCallback((msg:string)=>{
@@ -377,6 +384,19 @@ export default function App(){
       window.removeEventListener('hashchange', syncFromUrl);
     };
   }, []);
+
+  useEffect(() => {
+    if (!showCaptcha) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !sending) {
+        setShowCaptcha(false);
+        setCaptchaToken('');
+        setContactFeedback(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showCaptcha, sending]);
 
   useEffect(()=>{
     document.documentElement.dataset.theme=theme;
@@ -468,19 +488,114 @@ export default function App(){
     if(/^https?:\/\//i.test(resumeUrl)){link.target='_blank';link.rel='noopener noreferrer';}
     document.body.appendChild(link);link.click();link.remove();
   };
-  const onContact=(event:FormEvent<HTMLFormElement>)=>{
-    event.preventDefault();
-    const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-    if(!name.trim() || !validEmail || !message.trim()){notify(t('invalidForm'));return;}
-    const body=`${name.trim()} <${email.trim()}>\n\n${message.trim()}`;
-    if(PROFILE.email){
-      location.href=`mailto:${encodeURIComponent(PROFILE.email)}?subject=${encodeURIComponent('Contato pelo portfólio — '+name.trim())}&body=${encodeURIComponent(body)}`;
+  const submitWeb3Forms = async (token: string) => {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+    if (!trimmedName || !validEmail || !trimmedMessage) {
+      const msg = t('invalidForm');
+      setContactFeedback({ kind: 'error', text: msg });
+      notify(msg);
       return;
     }
-    // No form backend configured: do not imply the message was sent.
-    if(navigator.clipboard?.writeText){
-      void navigator.clipboard.writeText(body).then(()=>notify(t('copiedMessage'))).catch(()=>notify(t('missingEmail')));
-    }else notify(t('missingEmail'));
+    if (botcheck || sending) return;
+    if (PROFILE.hcaptchaSitekey && !token) {
+      const msg = t('captchaRequired');
+      setShowCaptcha(true);
+      setContactFeedback({ kind: 'error', text: msg });
+      notify(msg);
+      return;
+    }
+
+    setSending(true);
+    setContactFeedback(null);
+    try {
+      const payload: Record<string, unknown> = {
+        access_key: PROFILE.web3formsKey,
+        subject: `Contato pelo portfólio — ${trimmedName}`,
+        from_name: trimmedName,
+        name: trimmedName,
+        email: trimmedEmail,
+        message: trimmedMessage,
+        botcheck: false,
+      };
+      if (token) {
+        payload['h-captcha-response'] = token;
+      }
+
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = (await response.json()) as { success?: boolean };
+      if (response.ok && data.success) {
+        const okMsg = t('formSent');
+        setName('');
+        setEmail('');
+        setMessage('');
+        setCaptchaToken('');
+        setShowCaptcha(false);
+        setContactFeedback({ kind: 'success', text: okMsg });
+        notify(okMsg);
+      } else {
+        const errMsg = t('formError');
+        setCaptchaToken('');
+        setCaptchaReset((n) => n + 1);
+        setContactFeedback({ kind: 'error', text: errMsg });
+        notify(errMsg);
+      }
+    } catch {
+      const errMsg = t('formError');
+      setCaptchaToken('');
+      setCaptchaReset((n) => n + 1);
+      setContactFeedback({ kind: 'error', text: errMsg });
+      notify(errMsg);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const onContact = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (sending) return;
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+    if (!trimmedName || !validEmail || !trimmedMessage) {
+      const msg = t('invalidForm');
+      setContactFeedback({ kind: 'error', text: msg });
+      notify(msg);
+      return;
+    }
+    if (PROFILE.web3formsKey) {
+      if (PROFILE.hcaptchaSitekey && !captchaToken) {
+        if (!showCaptcha) {
+          setShowCaptcha(true);
+          setContactFeedback(null);
+          return;
+        }
+        const msg = t('captchaRequired');
+        setContactFeedback({ kind: 'error', text: msg });
+        notify(msg);
+        return;
+      }
+      await submitWeb3Forms(captchaToken);
+      return;
+    }
+    const body = `${trimmedName} <${trimmedEmail}>\n\n${trimmedMessage}`;
+    if (PROFILE.email) {
+      location.href = `mailto:${encodeURIComponent(PROFILE.email)}?subject=${encodeURIComponent('Contato pelo portfólio — ' + trimmedName)}&body=${encodeURIComponent(body)}`;
+      return;
+    }
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(body).then(() => notify(t('copiedMessage'))).catch(() => notify(t('missingEmail')));
+    } else notify(t('missingEmail'));
   };
   const nav=[['inicio','navHome'],['sobre','navAbout'],['portfolio','navPortfolio'],['contato','navContact']] as const;
   const aboutItems:[string,[string,string][]][] = [
@@ -851,10 +966,16 @@ export default function App(){
         <SectionHeading heading={t('contactHeading')} subtitle={t('contactSub')}/>
         <div className="contact-grid">
           <form className="contact-form-card" onSubmit={onContact}>
-            <label htmlFor="formName">{t('formName')}</label><input id="formName" value={name} onChange={e=>setName(e.target.value)} placeholder={t('formNamePlaceholder')} autoComplete="name" maxLength={80} required/>
-            <label htmlFor="formEmail">{t('formEmail')}</label><input id="formEmail" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder={t('formEmailPlaceholder')} autoComplete="email" maxLength={160} required/>
-            <label htmlFor="formMessage">{t('formMessage')}</label><textarea id="formMessage" value={message} onChange={e=>setMessage(e.target.value)} placeholder={t('formMessagePlaceholder')} rows={7} maxLength={2500} required/>
-            <button type="submit" className="btn btn-primary full"><Icon name="mail"/>{t('formButton')}</button>
+            <input type="text" name="botcheck" className="contact-honeypot" value={botcheck} onChange={e=>setBotcheck(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+            <label htmlFor="formName">{t('formName')}</label><input id="formName" value={name} onChange={e=>{setName(e.target.value);if(contactFeedback)setContactFeedback(null);}} placeholder={t('formNamePlaceholder')} autoComplete="name" maxLength={80} required/>
+            <label htmlFor="formEmail">{t('formEmail')}</label><input id="formEmail" type="email" value={email} onChange={e=>{setEmail(e.target.value);if(contactFeedback)setContactFeedback(null);}} placeholder={t('formEmailPlaceholder')} autoComplete="email" maxLength={160} required/>
+            <label htmlFor="formMessage">{t('formMessage')}</label><textarea id="formMessage" value={message} onChange={e=>{setMessage(e.target.value);if(contactFeedback)setContactFeedback(null);}} placeholder={t('formMessagePlaceholder')} rows={7} maxLength={2500} required/>
+            <button type="submit" className="btn btn-primary full" disabled={sending} aria-busy={sending}><Icon name="mail"/>{sending?t('formSending'):t('formButton')}</button>
+            {contactFeedback && (
+              <p className={`contact-feedback ${contactFeedback.kind === 'success' ? 'is-success' : 'is-error'}`} role="status" aria-live="polite">
+                {contactFeedback.text}
+              </p>
+            )}
           </form>
           <aside className="contact-side-card">
             <span className="case-mono-label">{t('navContact')}</span>
@@ -868,7 +989,11 @@ export default function App(){
               {PROFILE.email ? (
                 <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
               ) : (
-                <span>{lang === 'pt' ? 'Use o formulário ao lado para copiar sua mensagem.' : 'Use the form beside to prepare your message.'}</span>
+                <span>
+                  {PROFILE.web3formsKey
+                    ? (lang === 'pt' ? 'Use o formulário ao lado para enviar sua mensagem diretamente.' : 'Use the form beside to send your message directly.')
+                    : (lang === 'pt' ? 'Use o formulário ao lado para copiar sua mensagem.' : 'Use the form beside to prepare your message.')}
+                </span>
               )}
             </p>
           </aside>
@@ -883,6 +1008,42 @@ export default function App(){
         </>
       )}
     </main>
+
+    {showCaptcha && PROFILE.web3formsKey && PROFILE.hcaptchaSitekey && (
+      <div
+        className="captcha-popover-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label="hCaptcha"
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !sending) {
+            setShowCaptcha(false);
+            setCaptchaToken('');
+            setContactFeedback(null);
+          }
+        }}
+      >
+        <div className="captcha-popover-bare">
+          <HCaptchaWidget
+            sitekey={PROFILE.hcaptchaSitekey}
+            theme={theme}
+            lang={lang}
+            resetSignal={captchaReset}
+            onVerify={(token) => {
+              setCaptchaToken(token);
+              void submitWeb3Forms(token);
+            }}
+            onExpire={() => setCaptchaToken('')}
+            onLoadError={() => {
+              const errMsg = t('captchaLoadError');
+              setShowCaptcha(false);
+              setContactFeedback({ kind: 'error', text: errMsg });
+              notify(errMsg);
+            }}
+          />
+        </div>
+      </div>
+    )}
 
     <div className={toast?'toast visible':'toast'} role="status" aria-live="polite">{toast}</div>
   </>;

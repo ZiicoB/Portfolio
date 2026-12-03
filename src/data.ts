@@ -69,12 +69,22 @@ export interface SkillEntry {
   level: number;
 }
 export const THEMES: Theme[] = ["mist", "night", "light"];
-export const PROFILE: { github: string; linkedin: string; email: string; resume: string; photo: string } = {
+export const PROFILE: {
+  github: string;
+  linkedin: string;
+  email: string;
+  resume: string;
+  photo: string;
+  web3formsKey: string;
+  hcaptchaSitekey: string;
+} = {
   github: "",
   linkedin: "",
   email: "",
   resume: "", // local path or HTTPS link to actual CV PDF (leave empty until provided)
   photo: "", // local path or HTTPS link to your profile photo
+  web3formsKey: "b147b665-c8c2-4c81-a8d5-45376365bded",
+  hcaptchaSitekey: "50b2fe65-b00b-4b9e-ad62-3ba471098be2",
 };
 
 export const TRANSLATIONS = {
@@ -176,6 +186,13 @@ export const TRANSLATIONS = {
     formEmail: "E-mail",
     formMessage: "Mensagem",
     formButton: "Enviar mensagem",
+    formSending: "Enviando...",
+    formSent: "Mensagem enviada com sucesso! Em breve entro em contato.",
+    formError: "Não foi possível enviar agora. Tente novamente em instantes.",
+    captchaPrompt: "Confirme no hCaptcha abaixo para enviar sua mensagem:",
+    captchaRequired: "Complete o hCaptcha para concluir o envio.",
+    captchaLoadError: "Não foi possível carregar o hCaptcha. Verifique sua conexão e tente novamente.",
+    captchaCancel: "Cancelar",
     formNamePlaceholder: "Seu nome",
     formEmailPlaceholder: "Seu endereço de e-mail",
     formMessagePlaceholder: "Sua mensagem",
@@ -285,6 +302,13 @@ export const TRANSLATIONS = {
     formEmail: "E-mail",
     formMessage: "Message",
     formButton: "Envoyer le message",
+    formSending: "Envoi...",
+    formSent: "Message envoyé avec succès ! Je vous répondrai bientôt.",
+    formError: "Impossible d'envoyer pour le moment. Réessayez dans un instant.",
+    captchaPrompt: "Validez le hCaptcha ci-dessous pour envoyer votre message :",
+    captchaRequired: "Complétez le hCaptcha pour finaliser l'envoi.",
+    captchaLoadError: "Impossible de charger hCaptcha. Vérifiez votre connexion et réessayez.",
+    captchaCancel: "Annuler",
     formNamePlaceholder: "Votre nom",
     formEmailPlaceholder: "Votre adresse e-mail",
     formMessagePlaceholder: "Votre message",
@@ -394,6 +418,13 @@ export const TRANSLATIONS = {
     formEmail: "Correo electrónico",
     formMessage: "Mensaje",
     formButton: "Enviar mensaje",
+    formSending: "Enviando...",
+    formSent: "¡Mensaje enviado con éxito! Pronto te responderé.",
+    formError: "No se pudo enviar ahora. Inténtalo de nuevo en un momento.",
+    captchaPrompt: "Confirma en hCaptcha abajo para enviar tu mensaje:",
+    captchaRequired: "Completa el hCaptcha para finalizar el envío.",
+    captchaLoadError: "No se pudo cargar hCaptcha. Revisa tu conexión e inténtalo de nuevo.",
+    captchaCancel: "Cancelar",
     formNamePlaceholder: "Tu nombre",
     formEmailPlaceholder: "Tu dirección de correo",
     formMessagePlaceholder: "Tu mensaje",
@@ -504,6 +535,13 @@ export const TRANSLATIONS = {
     formEmail: "E-mail",
     formMessage: "Message",
     formButton: "Send message",
+    formSending: "Sending...",
+    formSent: "Message sent successfully! I will get back to you soon.",
+    formError: "Could not send right now. Please try again in a moment.",
+    captchaPrompt: "Complete the hCaptcha below to send your message:",
+    captchaRequired: "Please complete the hCaptcha verification to send.",
+    captchaLoadError: "Could not load hCaptcha. Check your connection and try again.",
+    captchaCancel: "Cancel",
     formNamePlaceholder: "Your name",
     formEmailPlaceholder: "Your e-mail address",
     formMessagePlaceholder: "Your message",

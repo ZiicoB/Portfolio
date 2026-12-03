@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/chapterrail.tsx","./src/herostudiopanel.tsx","./src/projectcasepage.tsx","./src/projectshowcasevisual.tsx","./src/data.ts","./src/main.tsx","./src/vite-env.d.ts"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/chapterrail.tsx","./src/hcaptchawidget.tsx","./src/herostudiopanel.tsx","./src/projectcasepage.tsx","./src/projectshowcasevisual.tsx","./src/data.ts","./src/main.tsx","./src/vite-env.d.ts"],"version":"5.9.3"}
