@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   EXPERIENCE, PROFILE, PROJECTS, SKILLS, THEMES, TRANSLATIONS,
-  techFamily, validLevel,
+  resolveAssetUrl, techFamily, validLevel,
   type Locale, type Panel, type ProjectKind, type ProjectViewMode, type SkillCategory,
   type Theme, type TranslationKey, type PortfolioProject
 } from './data';
@@ -305,10 +305,10 @@ function Hexes({level,label}:{level:number;label:string}){
 }
 
 function readProjectSlugFromUrl(): string | null {
-  const pathMatch = window.location.pathname.match(/^\/projeto\/([^/]+)\/?$/);
-  if (pathMatch) return decodeURIComponent(pathMatch[1]);
   const hashMatch = window.location.hash.match(/^#\/projeto\/([^/]+)\/?$/);
-  return hashMatch ? decodeURIComponent(hashMatch[1]) : null;
+  if (hashMatch) return decodeURIComponent(hashMatch[1]);
+  const pathMatch = window.location.pathname.match(/\/projeto\/([^/]+)\/?$/);
+  return pathMatch ? decodeURIComponent(pathMatch[1]) : null;
 }
 
 export default function App(){
@@ -343,14 +343,15 @@ export default function App(){
     : allProjects[0];
 
   const openProject = useCallback((slug: string) => {
-    window.history.pushState({ slug }, '', `/projeto/${encodeURIComponent(slug)}`);
+    window.history.pushState({ slug }, '', `${import.meta.env.BASE_URL}#/projeto/${encodeURIComponent(slug)}`);
     setActiveSlug(slug);
     setNavOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const goHome = useCallback((sectionId?: string) => {
-    const targetUrl = sectionId ? `/#${sectionId}` : '/';
+    const base = import.meta.env.BASE_URL;
+    const targetUrl = sectionId ? `${base}#${sectionId}` : base;
     window.history.pushState({}, '', targetUrl);
     setActiveSlug(null);
     setNavOpen(false);
@@ -368,9 +369,13 @@ export default function App(){
   }, []);
 
   useEffect(() => {
-    const onPopState = () => setActiveSlug(readProjectSlugFromUrl());
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    const syncFromUrl = () => setActiveSlug(readProjectSlugFromUrl());
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('hashchange', syncFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('hashchange', syncFromUrl);
+    };
   }, []);
 
   useEffect(()=>{
@@ -457,9 +462,10 @@ export default function App(){
     window.open(url,'_blank','noopener,noreferrer');
   };
   const downloadResume=()=>{
-    if(!PROFILE.resume){notify(t('resumeMissing'));return;}
-    const link=document.createElement('a');link.href=PROFILE.resume;link.download='curriculo-adriano-barnard.pdf';
-    if(PROFILE.resume.startsWith('https://')){link.target='_blank';link.rel='noopener noreferrer';}
+    const resumeUrl = resolveAssetUrl(PROFILE.resume);
+    if(!resumeUrl){notify(t('resumeMissing'));return;}
+    const link=document.createElement('a');link.href=resumeUrl;link.download='curriculo-adriano-barnard.pdf';
+    if(/^https?:\/\//i.test(resumeUrl)){link.target='_blank';link.rel='noopener noreferrer';}
     document.body.appendChild(link);link.click();link.remove();
   };
   const onContact=(event:FormEvent<HTMLFormElement>)=>{
@@ -670,7 +676,7 @@ export default function App(){
             <div className="avatar-ring">
               <div className="avatar-core">
                 {PROFILE.photo ? (
-                  <img src={PROFILE.photo} alt={`${t('aboutName')} ${t('aboutSurname')}`} />
+                  <img src={resolveAssetUrl(PROFILE.photo)} alt={`${t('aboutName')} ${t('aboutSurname')}`} />
                 ) : (
                   <div className="avatar-placeholder" aria-label={lang === 'pt' ? 'Área para foto de perfil' : 'Profile photo area'}>
                     <Icon name="image" size={44} />

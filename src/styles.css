@@ -104,8 +104,16 @@ html[data-theme="light"]{
   --skill-ai:#7545B1;
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:88px}
+html{scroll-padding-top:88px;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--text);overflow-x:clip;line-height:1.6}
+.hero-grid > *,
+.about-top > *,
+.contact-grid > *,
+.showcase-card > *,
+.case-head > *,
+.case-chapter > * {
+  min-width: 0;
+}
 a{text-decoration:none;color:inherit}
 button,input,textarea{font:inherit}
 button{cursor:pointer;border:0;background:none;color:inherit}
@@ -358,27 +366,31 @@ html[data-theme="light"] .project-action.demo:not(:disabled):hover,html[data-the
 .toast.visible{opacity:1;transform:translateY(0)}
 
 @media(max-width:1100px){
-  .hero-grid,.about-top,.contact-grid{grid-template-columns:1fr}
+  .hero-grid,.about-top,.contact-grid{grid-template-columns:minmax(0,1fr)}
   .hero-visual{min-height:260px}
-  .about-avatar{justify-content:flex-start}
-  .project-grid{grid-template-columns:1fr 1fr}
-  .skills-grid{grid-template-columns:1fr}
+  .about-avatar{justify-content:center}
+  .project-grid,.about-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-cards > :last-child{grid-column:1 / -1}
+  .skills-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:850px){
   .container{width:calc(100% - 42px)}
   .nav-wrap{min-height:72px}
-  .main-nav{position:absolute;top:72px;left:0;right:0;display:none;flex-direction:column;align-items:flex-start;gap:0;background:var(--surface);padding:12px 22px 18px;border-bottom:1px solid var(--border-soft)}
+  .main-nav{position:absolute;top:72px;left:0;right:0;display:none;flex-direction:column;align-items:stretch;gap:6px;background:var(--surface);padding:14px 20px 20px;border-bottom:1px solid var(--border)}
   .main-nav.open{display:flex}
-  .nav-link{padding:12px 0;width:100%}
+  .nav-link{padding:10px 16px;width:100%;min-height:44px;display:flex;align-items:center}
   .mobile-toggle{display:inline-flex}
-  .about-cards,.project-grid{grid-template-columns:1fr}
   .roadmap::before{left:18px;transform:none}
   .road-item{width:calc(100% - 48px);margin-left:48px!important;margin-right:0!important}
   .road-item::after{left:-39px!important;right:auto!important}
 }
+@media(max-width:640px){
+  .about-cards,.project-grid{grid-template-columns:minmax(0,1fr)}
+  .about-cards > :last-child{grid-column:auto}
+}
 @media(max-width:560px){
   .container{width:calc(100% - 28px)}
-  .section{padding:74px 0}
+  .section{padding:72px 0}
   .brand{font-size:22px}
   .lang-trigger{min-width:76px;padding:0 10px}.lang-code{display:none}
   .hero{padding-top:34px}
@@ -389,7 +401,6 @@ html[data-theme="light"] .project-action.demo:not(:disabled):hover,html[data-the
   .code-card pre{font-size:13px}
   .avatar-ring{width:190px;height:210px}.avatar-core{width:182px;height:202px}
   .about-button{min-width:auto;width:100%}
-  .portfolio-tab{min-width:118px;padding:12px 18px;font-size:15px}
   .project-thumb{height:215px;padding:14px}
   .project-body h3{font-size:20px}
   .skill-card{gap:12px;padding:13px 13px 13px 15px}
@@ -811,7 +822,7 @@ html[data-theme="light"] .project-action.demo:not(:disabled):hover,html[data-the
 }
 
 @media (max-width: 900px) {
-  .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .hero-visual { order: -1; min-height: auto; }
   .hero-illustration-wrapper { max-width: 380px; margin: 0 auto; }
 }
@@ -1524,8 +1535,13 @@ html[data-theme="light"] .project-action.demo:not(:disabled):hover,html[data-the
   .navbar-inner {
     display: flex !important;
     justify-content: space-between !important;
-    padding-inline: 20px !important;
+    padding-inline: 16px !important;
     min-height: 72px;
+  }
+  .navbar-logo .brand {
+    min-height: 44px;
+    display: inline-flex !important;
+    align-items: center !important;
   }
   .navbar-menu {
     display: none !important;
@@ -1536,15 +1552,70 @@ html[data-theme="light"] .project-action.demo:not(:disabled):hover,html[data-the
     top: 72px;
     left: 0;
     right: 0;
+    width: 100% !important;
+    justify-self: stretch !important;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
+    align-items: stretch !important;
+    gap: 6px !important;
     background: var(--surface);
-    padding: 12px 22px 18px;
-    border-bottom: 1px solid var(--border-soft);
+    padding: 14px 16px 20px !important;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 20px 44px -14px rgba(8, 6, 20, 0.58);
+    z-index: 70;
+  }
+  .navbar-menu.open .nav-link {
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 10px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    border-radius: 12px !important;
+  }
+  .flag-only-trigger,
+  .theme-toggle-btn,
+  .mobile-toggle {
+    min-width: 44px !important;
+    height: 44px !important;
+  }
+  .theme-toggle-btn,
+  .mobile-toggle {
+    width: 44px !important;
   }
   .mobile-toggle {
     display: inline-flex !important;
+  }
+  .lang-option {
+    min-height: 44px !important;
+  }
+  .portfolio-switch,
+  .project-segmented-switch {
+    min-height: 48px !important;
+    height: auto !important;
+    max-width: 100% !important;
+  }
+  .portfolio-tab,
+  .segmented-btn {
+    min-height: 40px !important;
+    height: 40px !important;
+  }
+  .segmented-btn.is-icon-only {
+    min-width: 44px !important;
+    height: 40px !important;
+  }
+  .skill-tab {
+    min-height: 44px !important;
+    padding: 10px 14px !important;
+  }
+}
+
+@media (max-width: 440px) {
+  .portfolio-tab {
+    padding: 0 12px !important;
+    font-size: 12.5px !important;
+  }
+  .segmented-btn {
+    padding: 0 14px !important;
+    font-size: 12.5px !important;
   }
 }
 
@@ -1661,6 +1732,11 @@ html[data-theme="light"] .project-action.demo:not(:disabled):hover,html[data-the
   gap: 10px !important;
   box-sizing: border-box !important;
   vertical-align: middle !important;
+}
+@media (max-width: 850px) {
+  .flag-only-trigger {
+    height: 44px !important;
+  }
 }
 
 .flag-only-trigger .flag-icon {

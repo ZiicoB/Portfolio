@@ -958,3 +958,10 @@ export function techFamily(value: string): SkillCategory | "other" {
 export function validLevel(level: number): 1 | 2 | 3 | 4 | 5 {
   return (Number.isInteger(level) && level >= 1 && level <= 5 ? level : 1) as 1 | 2 | 3 | 4 | 5;
 }
+/** Resolves relative public asset paths cleanly across local dev (/) and GitHub Pages subpaths (/Portfolio/). */
+export function resolveAssetUrl(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
+  return `${import.meta.env.BASE_URL}${trimmed.replace(/^\//, "")}`;
+}

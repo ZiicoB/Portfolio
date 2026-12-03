@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { Locale, PortfolioProject } from './data';
+import { resolveAssetUrl, type Locale, type PortfolioProject } from './data';
 
 interface ProjectShowcaseVisualProps {
   project: PortfolioProject;
@@ -9,7 +9,7 @@ interface ProjectShowcaseVisualProps {
 
 /** Renders either the project's screenshot or a tailored UI preview inside the editorial dark showcase frame. */
 export function ProjectShowcaseVisual({ project, lang, compact = false }: ProjectShowcaseVisualProps) {
-  const image = project.image ? `/${project.image.replace(/^\//, '')}` : null;
+  const image = project.image ? resolveAssetUrl(project.image) : null;
   const accentStyle = {
     '--showcase-accent': /^#[0-9a-fA-F]{6}$/.test(project.projectColor) ? project.projectColor : '#7a52ff',
   } as CSSProperties;
