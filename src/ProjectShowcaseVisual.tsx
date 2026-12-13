@@ -62,7 +62,7 @@ export function ProjectShowcaseVisual({ project, lang, compact = false }: Projec
             {!compact && (
               <div className="tc-mock-member">
                 <i className="tc-online-dot" />
-                <span>Adriano · UI Lead</span>
+                <span>Adriano · Full Stack</span>
               </div>
             )}
           </aside>
@@ -165,19 +165,11 @@ export function ProjectShowcaseVisual({ project, lang, compact = false }: Projec
     );
   }
 
+  const title = project.title[lang] || project.title.pt;
+  const initials = title.split(/\s+/).filter(word => word.length > 2).map(word => word[0]).slice(0, 2).join('');
   return (
-    <div className={compact ? 'case-visual-wrap is-compact' : 'case-visual-wrap'} style={accentStyle}>
-      <div className="case-visual-topbar">
-        <span className="case-visual-badge">
-          <span className="case-visual-dot" />
-          {project.title[lang] || project.title.pt}
-        </span>
-        <span className="case-visual-mono">{project.indexLabel}</span>
-      </div>
-      <div className="generic-mock">
-        <strong>{project.title[lang] || project.title.pt}</strong>
-        <p>{project.subtitle[lang] || project.subtitle.pt}</p>
-      </div>
+    <div className="project-lettermark" style={accentStyle} aria-hidden="true">
+      <strong>{initials}</strong>
     </div>
   );
 }

@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
-  EXPERIENCE, PROFILE, PROJECTS, SKILLS, THEMES, TRANSLATIONS,
+  EXPERIENCE, PROFILE, PREVIOUS_CASES, PROJECTS, SKILLS, THEMES, TRANSLATIONS,
   resolveAssetUrl, techFamily, validLevel,
   type Locale, type Panel, type ProjectKind, type ProjectViewMode, type SkillCategory,
-  type Theme, type TranslationKey, type PortfolioProject
+  type Localized, type Theme, type TranslationKey, type PortfolioProject
 } from './data';
 import { ChapterRail, scrollToChapterAligned, type ChapterItem } from './ChapterRail';
 import { HCaptchaWidget } from './HCaptchaWidget';
 import { HeroStudioPanel } from './HeroStudioPanel';
 import { ProjectCasePage } from './ProjectCasePage';
 import { ProjectShowcaseVisual } from './ProjectShowcaseVisual';
+import { ProjectTags } from './ProjectTags';
 
 const skillSections: SkillCategory[] = ['language','frontend','backend','database','dev','testing','ai'];
 const socialKeys = ['linkedin','github'] as const;
@@ -74,17 +75,32 @@ function Icon({name,size=18,brand=false}:{name:string;size?:number;brand?:boolea
 
 
 
-function SectionHeading({heading,subtitle}:{heading:string;subtitle:string}){
-  return <div className="section-title centered"><h2>{heading}</h2><p className="section-subtitle">{subtitle}</p></div>;
+function translated(key: TranslationKey): Localized {
+  return { pt: TRANSLATIONS.pt[key], en: TRANSLATIONS.en[key], es: TRANSLATIONS.es[key], fr: TRANSLATIONS.fr[key] };
 }
-function InfoCard({icon,title,items,index}:{icon:string;title:string;items:[string,string][];index:number}){
+
+// The grid takes the height of the longest translation at the current width.
+function SizedText({ text, lang }: { text: Localized; lang: Locale }) {
+  const current = text[lang] ?? text.pt;
+  const alternatives = [...new Set(Object.values(text).filter((value): value is string => typeof value === 'string'))].filter(value => value !== current);
+  if (!alternatives.length) return <>{current}</>;
+  return <span className="localized-text">
+    <span>{current}</span>
+    {alternatives.map(value => <span key={value} aria-hidden="true" className="text-measure">{value}</span>)}
+  </span>;
+}
+
+function SectionHeading({ heading }: { heading: string }) {
+  return <div className="section-title centered"><h2>{heading}</h2></div>;
+}
+function InfoCard({icon,title,items,index,lang}:{icon:string;title:TranslationKey;items:[TranslationKey,TranslationKey][];index:number;lang:Locale}){
   return <article className={`info-card info-card-${index}`}>
     <div className="info-card-top">
       <div className="info-icon" aria-hidden="true"><Icon name={icon} size={18}/></div>
       <span className="info-card-num">0{index + 1}</span>
     </div>
-    <h4>{title}</h4>
-    <ul>{items.map(([label,value],i)=><li key={i}><span>{label}</span><b>{value}</b></li>)}</ul>
+    <h4><SizedText text={translated(title)} lang={lang} /></h4>
+    <ul>{items.map(([label,value],i)=><li key={i}><span><SizedText text={translated(label)} lang={lang} /></span><b><SizedText text={translated(value)} lang={lang} /></b></li>)}</ul>
   </article>;
 }
 function ProjectCard({
@@ -115,27 +131,25 @@ function ProjectCard({
     >
       <div className="showcase-copy">
         <span className="showcase-index">{project.indexLabel}</span>
-        <h3 className="showcase-title">{l(project.title)}</h3>
-        <p className="showcase-qualifier">{l(project.qualifier)}</p>
-        <p className="showcase-desc">{l(project.description)}</p>
+        <h3 className="showcase-title"><SizedText text={project.title} lang={lang} /></h3>
+        <p className="showcase-qualifier"><SizedText text={'qualifier' in project ? project.qualifier : project.subtitle} lang={lang} /></p>
+        <p className="showcase-desc"><SizedText text={project.description} lang={lang} /></p>
 
+        {'spine' in project && <>
         <div className="showcase-stat">
           <span className="showcase-stat-num">{project.highlightValue}</span>
-          <p>{l(project.highlightText)}</p>
+          <p><SizedText text={project.highlightText} lang={lang} /></p>
         </div>
 
         <div className="showcase-meta">
           <div>
             <span className="showcase-meta-label">{tr('caseProblemLabel')}</span>
-            <p>{l(project.problemLine)}</p>
+            <p><SizedText text={project.problemLine} lang={lang} /></p>
           </div>
         </div>
+        </>}
 
-        <div className="showcase-pills" aria-label={tr('caseStackLabel')}>
-          {project.tags.map(tag => (
-            <span key={tag} className={`showcase-pill tech-tag tech-${techFamily(tag)}`}>{tag}</span>
-          ))}
-        </div>
+        <ProjectTags tags={project.tags} label={tr('caseStackLabel')} />
 
         <div className="showcase-actions">
           <button
@@ -143,7 +157,7 @@ function ProjectCard({
             className="btn btn-primary showcase-btn-details"
             onClick={() => onOpenDetails(project.slug)}
           >
-            {tr('projectDetails')}
+            <SizedText text={translated('projectDetails')} lang={lang} />
             <Icon name="arrow-right" size={16} />
           </button>
 
@@ -213,19 +227,15 @@ function CompactProjectCard({
       <div className="project-body">
         <div className="project-card-head">
           <span className="showcase-index">{project.indexLabel}</span>
-          <span className={`case-status-badge is-${project.statusKind}`}>
+          {'statusKind' in project && <span className={`case-status-badge is-${project.statusKind}`}>
             <i aria-hidden="true" />
-            {l(project.statusLabel)}
-          </span>
+            <SizedText text={project.statusLabel} lang={lang} />
+          </span>}
         </div>
-        <h3>{l(project.title)}</h3>
-        <p>{l(project.description)}</p>
+        <h3><SizedText text={project.title} lang={lang} /></h3>
+        <p><SizedText text={project.description} lang={lang} /></p>
         <div className="project-technologies">
-          <div className="project-tags">
-            {project.tags.map(tag => (
-              <span key={tag} className={`tech-tag tech-${techFamily(tag)}`}>{tag}</span>
-            ))}
-          </div>
+          <ProjectTags tags={project.tags} label={tr('caseStackLabel')} />
         </div>
       </div>
       <div className="project-actions">
@@ -235,7 +245,7 @@ function CompactProjectCard({
           onClick={() => onOpenDetails(project.slug)}
         >
           <Icon name="arrow-right" size={16} />
-          {tr('projectDetails')}
+          <SizedText text={translated('projectDetails')} lang={lang} />
         </button>
         {github ? (
           <a
@@ -262,42 +272,6 @@ function CompactProjectCard({
     </article>
   );
 }
-const TYPEWRITER_PHRASES = [
-  'Desenvolvedor FullStack',
-  'Desenvolvedor Frontend',
-  'Desenvolvedor TypeScript',
-  'Entusiasta de Tecnologia',
-];
-
-function Typewriter({ phrases = TYPEWRITER_PHRASES }: { phrases?: readonly string[] }) {
-  const [text, setText] = useState('');
-  const [phraseIdx, setPhraseIdx] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const currentPhrase = phrases[phraseIdx % phrases.length];
-    const typingSpeed = isDeleting ? 40 : 80;
-    const pauseDelay = 1600;
-
-    if (!isDeleting && text === currentPhrase) {
-      const timeout = setTimeout(() => setIsDeleting(true), pauseDelay);
-      return () => clearTimeout(timeout);
-    }
-    if (isDeleting && text === '') {
-      setIsDeleting(false);
-      setPhraseIdx(prev => (prev + 1) % phrases.length);
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      setText(currentPhrase.substring(0, isDeleting ? text.length - 1 : text.length + 1));
-    }, typingSpeed);
-    return () => clearTimeout(timeout);
-  }, [text, isDeleting, phraseIdx, phrases]);
-
-  return <span className="typewriter-text">{text}<span className="typewriter-cursor" aria-hidden="true">|</span></span>;
-}
-
 function Hexes({level,label}:{level:number;label:string}){
   const valid=validLevel(level);
   return <div className="hex-rating" role="img" aria-label={`${label} — ${valid} / 5`}>
@@ -318,7 +292,7 @@ export default function App(){
   const [activeSlug,setActiveSlug] = useState<string | null>(() => readProjectSlugFromUrl());
   const [panel,setPanel] = useState<Panel>('projects');
   const [projectFilter,setProjectFilter] = useState<ProjectKind>('personal');
-  const [projectViewMode,setProjectViewMode] = useState<ProjectViewMode>('list');
+  const [projectViewMode,setProjectViewMode] = useState<ProjectViewMode>('card');
   const [skillCategory,setSkillCategory] = useState<SkillCategory>('frontend');
   const [navOpen,setNavOpen] = useState(false);
   const [languageOpen,setLanguageOpen] = useState(false);
@@ -344,7 +318,7 @@ export default function App(){
 
   const allProjects = useMemo(() => [...PROJECTS.personal, ...PROJECTS.company], []);
   const activeProjectIndex = activeSlug ? allProjects.findIndex(p => p.slug === activeSlug) : -1;
-  const activeProject = activeProjectIndex >= 0 ? allProjects[activeProjectIndex] : null;
+  const activeProject = activeProjectIndex >= 0 ? allProjects[activeProjectIndex] : PREVIOUS_CASES.find(project => project.slug === activeSlug) ?? null;
   const nextProject = activeProjectIndex >= 0
     ? allProjects[(activeProjectIndex + 1) % allProjects.length]
     : allProjects[0];
@@ -404,11 +378,11 @@ export default function App(){
     try {localStorage.setItem('portfolio-theme',theme)}catch{/* disabled storage */}
   },[theme]);
   useEffect(()=>{
-    document.documentElement.lang=lang==='pt'?'pt-BR':'en';
+    document.documentElement.lang=lang==='pt'?'pt-BR':lang;
     if (activeProject) {
       document.title = `${activeProject.title[lang] || activeProject.title.pt} · Adriano Barnard`;
     } else {
-      document.title=lang==='pt'?'Adriano Barnard — Desenvolvedor Front-end':'Adriano Barnard — Front-end Developer';
+      document.title = 'Adriano Barnard — ' + TRANSLATIONS[lang].heroRole;
     }
     try{localStorage.setItem('portfolio-language',lang)}catch{/* disabled storage */}
   },[lang, activeProject]);
@@ -598,12 +572,18 @@ export default function App(){
     } else notify(t('missingEmail'));
   };
   const nav=[['inicio','navHome'],['sobre','navAbout'],['portfolio','navPortfolio'],['contato','navContact']] as const;
-  const aboutItems:[string,[string,string][]][] = [
-    [t('aboutCard1Title'),[[t('aboutCard1A'),t('aboutCard1ALabel')],[t('aboutCard1B'),t('aboutCard1BLabel')],[t('aboutCard1C'),t('aboutCard1CLabel')]]],
-    [t('aboutCard2Title'),[[t('aboutCard2A'),t('aboutCard2ALabel')],[t('aboutCard2B'),t('aboutCard2BLabel')],[t('aboutCard2C'),t('aboutCard2CLabel')]]],
-    [t('aboutCard3Title'),[[t('aboutCard3A'),t('aboutCard3ALabel')],[t('aboutCard3B'),t('aboutCard3BLabel')],[t('aboutCard3C'),t('aboutCard3CLabel')]]]
+  const aboutItems:[TranslationKey,[TranslationKey,TranslationKey][]][] = [
+    ['aboutCard1Title',[['aboutCard1A','aboutCard1ALabel'],['aboutCard1B','aboutCard1BLabel'],['aboutCard1C','aboutCard1CLabel']]],
+    ['aboutCard2Title',[['aboutCard2A','aboutCard2ALabel'],['aboutCard2B','aboutCard2BLabel'],['aboutCard2C','aboutCard2CLabel']]],
+    ['aboutCard3Title',[['aboutCard3A','aboutCard3ALabel'],['aboutCard3B','aboutCard3BLabel'],['aboutCard3C','aboutCard3CLabel']]]
   ];
-  const skillLabel=(key:SkillCategory)=>key==='language'?t('skillCategoryLanguages'):key==='dev'?t('skillCategoryTools'):key==='ai'?'IA':key.charAt(0).toUpperCase()+key.slice(1);
+  const skillLabel = (key: SkillCategory) => {
+    if (key === 'dev' || key === 'language') {
+      return <SizedText lang={lang} text={translated(key === 'dev' ? 'skillCategoryTools' : 'skillCategoryLanguages')} />;
+    }
+    if (key === 'ai') return <SizedText lang={lang} text={{ pt: 'IA', en: 'AI', fr: 'IA', es: 'IA' }} />;
+    return key.charAt(0).toUpperCase() + key.slice(1);
+  };
 
   return <>
     <header className="navbar site-header" id="topo">
@@ -738,17 +718,20 @@ export default function App(){
             <span className="hero-firstname">Adriano</span>
             <span className="hero-lastname">Barnard</span>
           </h1>
-          <div className="hero-typewriter-line">
-            <Typewriter />
+          <div className="hero-intro">
+            <p className="hero-profession">
+              <span className="hero-code-mark" aria-hidden="true">&lt;/&gt;</span>
+              <SizedText text={translated('heroRole')} lang={lang} />
+            </p>
+            <p className="hero-summary"><SizedText text={translated('heroSummary')} lang={lang} /></p>
           </div>
-          <p className="hero-text">{t('heroText')}</p>
           <div className="hero-cta">
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => scrollToHomeSection('portfolio')}
             >
-              {t('heroPrimary')}
+              <SizedText text={translated('heroPrimary')} lang={lang} />
               <Icon name="arrow-right" size={16} />
             </button>
             <button
@@ -757,7 +740,7 @@ export default function App(){
               onClick={() => scrollToHomeSection('contato')}
             >
               <Icon name="send" size={16} />
-              {t('heroSecondary')}
+              <SizedText text={translated('heroSecondary')} lang={lang} />
             </button>
           </div>
           <div className="hero-social-icons">
@@ -785,37 +768,48 @@ export default function App(){
         </div>
       </div></section>
       <section className="section about-section" id="sobre"><div className="container">
-        <SectionHeading heading={t('aboutHeading')} subtitle={t('aboutSub')}/>
+        <SectionHeading heading={t('aboutHeading')}/>
         <div className="about-top">
-          <div className="about-avatar">
+          <figure className="about-avatar">
             <div className="avatar-ring">
               <div className="avatar-core">
                 {PROFILE.photo ? (
-                  <img src={resolveAssetUrl(PROFILE.photo)} alt={`${t('aboutName')} ${t('aboutSurname')}`} />
+                  <img src={resolveAssetUrl(PROFILE.photo)} alt="" />
                 ) : (
-                  <div className="avatar-placeholder" aria-label={lang === 'pt' ? 'Área para foto de perfil' : 'Profile photo area'}>
-                    <Icon name="image" size={44} />
-                    <span>{lang === 'pt' ? 'Sua foto' : 'Your photo'}</span>
-                  </div>
+                  <div className="avatar-placeholder" aria-hidden="true"><Icon name="image" size={44} /></div>
                 )}
               </div>
             </div>
-          </div>
-          <div className="about-main"><h3>{t('aboutName')} <span className="gradient-text">{t('aboutSurname')}</span></h3>
-            <strong className="about-role">{t('aboutRole')}</strong><p>{t('aboutText')}</p>
-            <button className="btn btn-primary about-button" type="button" onClick={downloadResume}><Icon name="download"/>{t('aboutCta')}</button>
+            <figcaption>
+              <strong className="about-name">{t('aboutName')} <span className="gradient-text">{t('aboutSurname')}</span></strong>
+            </figcaption>
+          </figure>
+          <div className="about-main">
+            <div className="localized-text">
+              {(['pt', 'en', 'fr', 'es'] as const).map(locale => (
+                <div key={locale} className={locale === lang ? undefined : 'text-measure'} aria-hidden={locale !== lang || undefined}>
+                  {TRANSLATIONS[locale].aboutText.split('\n\n').map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-        <div className="about-cards">{aboutItems.map(([title,items],i)=><InfoCard key={title} title={title} items={items} index={i} icon={['layers','user','briefcase'][i]}/>)}</div>
+        <div className="about-cards">{aboutItems.map(([title,items],i)=><InfoCard key={title} lang={lang} title={title} items={items} index={i} icon={['layers','user','briefcase'][i]}/>)}</div>
       </div></section>
       <section className="section portfolio-section" id="portfolio"><div className="container">
-        <SectionHeading heading={t('portfolioHeading')} subtitle={t('portfolioSub')}/>
+        <SectionHeading heading={t('portfolioHeading')}/>
         <div className="portfolio-switch" role="tablist" aria-label="Portfólio">
-          {(['projects','experience','skills'] as const).map((key)=><button type="button" key={key} role="tab" aria-selected={panel===key} className={panel===key?'portfolio-tab active':'portfolio-tab'} onClick={()=>setPanel(key)}>{t(key==='projects'?'portfolioTabProjects':key==='experience'?'portfolioTabExperience':'portfolioTabSkills')}</button>)}
+          {(['projects','experience','skills'] as const).map((key)=><button type="button" key={key} role="tab" aria-selected={panel===key} className={panel===key?'portfolio-tab active':'portfolio-tab'} onClick={() => {
+              if (key === 'projects' && panel !== key) setProjectViewMode('card');
+              setPanel(key);
+            }}>{t(key==='projects'?'portfolioTabProjects':key==='experience'?'portfolioTabExperience':'portfolioTabSkills')}</button>)}
         </div>
         {panel==='projects'&&<div className="portfolio-panel" role="tabpanel">
           <div className="project-controls-row">
-            <div className="project-controls-spacer" aria-hidden="true" />
+            <p className="project-count" aria-live="polite">
+              <strong>{PROJECTS[projectFilter].length}</strong>{' '}
+              {t(PROJECTS[projectFilter].length === 1 ? 'projectSingular' : 'projectPlural')}
+            </p>
             <div className="project-segmented-switch" role="group" aria-label={lang==='pt'?'Tipo de projeto':'Project type'}>
               {(['company','personal'] as const).map(key=><button type="button" key={key} aria-pressed={projectFilter===key} className={projectFilter===key?'segmented-btn active':'segmented-btn'} onClick={()=>setProjectFilter(key)}>{t(key)}</button>)}
             </div>
@@ -843,109 +837,31 @@ export default function App(){
             </div>
           </div>
 
-          {projectViewMode === 'card' ? (
+          {PROJECTS[projectFilter].length === 0 ? (
+            <article className="project-card">
+              <div className="project-body">
+                <h3>{t('emptyCompanyTitle')}</h3>
+                <p><SizedText text={translated('emptyCompanyText')} lang={lang} /></p>
+              </div>
+            </article>
+          ) : projectViewMode === 'card' ? (
             <div className="project-grid">
-              {PROJECTS[projectFilter].length === 0 ? (
-                <article className="project-card company-placeholder-card" style={{ '--project-color': '#7950D9' } as CSSProperties}>
-                  <div className="project-thumb">
-                    <div className="project-placeholder" aria-label={t('emptyCompanyTitle')}>
-                      <Icon name="briefcase" size={26} />
-                      <span className="project-placeholder-name">{t('emptyCompanyTitle')}</span>
-                      <span className="project-placeholder-sub">{lang === 'pt' ? 'Em breve' : 'Coming soon'}</span>
-                    </div>
-                  </div>
-                  <div className="project-body">
-                    <h3>{t('emptyCompanyTitle')}</h3>
-                    <p>{t('emptyCompanyText')}</p>
-                    <div className="project-technologies">
-                      <div className="project-tags">
-                        {['Design System', 'UI / UX', 'React'].map(tag => (
-                          <span key={tag} className={`tech-tag tech-${techFamily(tag)}`}>{tag}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="project-actions">
-                    <button type="button" className="project-action demo" disabled title={t('missingLink')}>
-                      <Icon name="arrow-right" size={16} />
-                      {t('projectDetails')}
-                    </button>
-                    <button type="button" className="project-action github" disabled title={t('missingLink')}>
-                      <Icon name="github" size={16} />
-                      {t('projectCode')}
-                    </button>
-                  </div>
-                </article>
-              ) : (
-                PROJECTS[projectFilter].map(project => (
-                  <CompactProjectCard
-                    key={project.slug}
-                    project={project}
-                    lang={lang}
-                    tr={t}
-                    onOpenDetails={openProject}
-                  />
-                ))
-              )}
+              {PROJECTS[projectFilter].map(project => (
+                <CompactProjectCard key={project.slug} project={project} lang={lang} tr={t} onOpenDetails={openProject} />
+              ))}
             </div>
           ) : (
             <div className="showcase-list">
-              {PROJECTS[projectFilter].length === 0 ? (
-                <article className="showcase-card is-empty" style={{ '--project-color': '#7950D9' } as CSSProperties}>
-                  <div className="showcase-copy">
-                    <span className="showcase-index">00</span>
-                    <h3 className="showcase-title">{t('emptyCompanyTitle')}</h3>
-                    <p className="showcase-qualifier">{lang === 'pt' ? 'Área corporativa · em preparação' : 'Company work · coming soon'}</p>
-                    <p className="showcase-desc">{t('emptyCompanyText')}</p>
-                    <div className="showcase-pills">
-                      {['Design System', 'UI / UX', 'React'].map(tag => (
-                        <span key={tag} className={`showcase-pill tech-tag tech-${techFamily(tag)}`}>{tag}</span>
-                      ))}
-                    </div>
-                    <div className="showcase-actions">
-                      <button type="button" className="btn btn-primary showcase-btn-details" disabled title={t('missingLink')}>
-                        {t('projectDetails')}
-                        <Icon name="arrow-right" size={16} />
-                      </button>
-                      <button type="button" className="btn btn-outline showcase-btn-github" disabled title={t('missingLink')}>
-                        <Icon name="github" size={16} />
-                        {t('projectCode')}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="showcase-media is-static" aria-label={t('emptyCompanyTitle')}>
-                    <div className="case-visual-wrap">
-                      <div className="case-visual-topbar">
-                        <span className="case-visual-badge"><span className="case-visual-dot" />{t('emptyCompanyTitle')}</span>
-                        <span className="case-visual-mono">{lang === 'pt' ? 'EM BREVE' : 'SOON'}</span>
-                      </div>
-                      <div className="generic-mock">
-                        <Icon name="briefcase" size={28} />
-                        <strong>{t('emptyCompanyTitle')}</strong>
-                        <p>{lang === 'pt' ? 'Em breve' : 'Coming soon'}</p>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              ) : (
-                PROJECTS[projectFilter].map((project, index) => (
-                  <ProjectCard
-                    key={project.slug}
-                    project={project}
-                    index={index}
-                    lang={lang}
-                    tr={t}
-                    onOpenDetails={openProject}
-                  />
-                ))
-              )}
+              {PROJECTS[projectFilter].map((project, index) => (
+                <ProjectCard key={project.slug} project={project} index={index} lang={lang} tr={t} onOpenDetails={openProject} />
+              ))}
             </div>
           )}
         </div>}
         {panel==='experience'&&<div className="portfolio-panel" role="tabpanel"><div className="roadmap">
           {EXPERIENCE.map(item=><article className="road-item" key={item.title.pt}>
-            <span className="road-date">{item.date[lang] || item.date.pt}</span><h3>{item.title[lang] || item.title.pt}</h3><p className="road-role">{item.role[lang] || item.role.pt}</p><p>{item.description[lang] || item.description.pt}</p>
-            <ul className="road-points">{(item.points[lang] || item.points.pt).map(point=><li key={point}>{point}</li>)}</ul>
+            <span className="road-date"><SizedText text={item.date} lang={lang} /></span><h3><SizedText text={item.title} lang={lang} /></h3><p className="road-role"><SizedText text={item.role} lang={lang} /></p><p><SizedText text={item.description} lang={lang} /></p>
+            <ul className="road-points">{(item.points[lang] || item.points.pt).map((point,i)=><li key={point}><SizedText lang={lang} text={{pt:item.points.pt[i], en:item.points.en[i], fr:item.points.fr?.[i], es:item.points.es?.[i]}} /></li>)}</ul>
             <div className="road-tech">{item.tech.map(tag=><span key={tag} className={`tech-tag tech-${techFamily(tag)}`}>{tag}</span>)}</div>
           </article>)}
         </div></div>}
@@ -955,15 +871,15 @@ export default function App(){
           </div>
           <div className="skills-grid" data-category={skillCategory} role="tabpanel">
             {SKILLS[skillCategory].map(item=><article className="skill-card" key={item.name}>
-              <div className="skill-card-info"><h4>{item.name}</h4><p>{item.desc[lang]}</p></div>
+              <div className="skill-card-info"><h4>{item.name}</h4><p><SizedText text={item.desc} lang={lang} /></p></div>
               <Hexes level={item.level} label={`${item.name} — ${t('skillLevelLabel')}`}/>
             </article>)}
           </div>
-          <p className="skills-disclaimer">{t('skillsDisclaimer')}</p>
+          <p className="skills-disclaimer"><SizedText text={translated('skillsDisclaimer')} lang={lang} /></p>
         </div>}
       </div></section>
       <section className="section contact-section" id="contato"><div className="container">
-        <SectionHeading heading={t('contactHeading')} subtitle={t('contactSub')}/>
+        <SectionHeading heading={t('contactHeading')}/>
         <div className="contact-grid">
           <form className="contact-form-card" onSubmit={onContact}>
             <input type="text" name="botcheck" className="contact-honeypot" value={botcheck} onChange={e=>setBotcheck(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" />
@@ -978,24 +894,18 @@ export default function App(){
             )}
           </form>
           <aside className="contact-side-card">
-            <span className="case-mono-label">{t('navContact')}</span>
             <h3>{t('contactTitle')}</h3>
-            <p>{t('contactText')}</p>
             <div className="contact-links">{socialKeys.map(key=><button type="button" key={key} className="contact-link" data-social={key} onClick={()=>socialClick(key)}>
               <span className="contact-icon"><Icon name={key} size={34} brand/></span><span><strong>{key==='github'?'GitHub':'LinkedIn'}</strong><small>{PROFILE[key] || (lang === 'pt' ? 'Link em configuração' : 'Profile link pending')}</small></span>
-            </button>)}</div>
-            <p className="contact-mail">
-              {t('contactMailLabel')}{' '}
-              {PROFILE.email ? (
-                <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
-              ) : (
-                <span>
-                  {PROFILE.web3formsKey
-                    ? (lang === 'pt' ? 'Use o formulário ao lado para enviar sua mensagem diretamente.' : 'Use the form beside to send your message directly.')
-                    : (lang === 'pt' ? 'Use o formulário ao lado para copiar sua mensagem.' : 'Use the form beside to prepare your message.')}
-                </span>
-              )}
-            </p>
+            </button>)}
+              <button type="button" className="contact-link" onClick={downloadResume} disabled={!PROFILE.resume}>
+                <span className="contact-icon"><Icon name="download" size={34}/></span>
+                <span><strong>{t('aboutCta')}</strong><small>{PROFILE.resume ? 'PDF' : t('resumeMissing')}</small></span>
+              </button>
+            </div>
+            {PROFILE.email && <p className="contact-mail">
+              {t('contactMailLabel')} <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+            </p>}
           </aside>
         </div>
       </div></section>

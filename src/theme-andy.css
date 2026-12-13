@@ -149,7 +149,6 @@ html,
 body,
 .hero-lastname,
 .brand-monogram,
-.about-role,
 .showcase-index,
 .hero-studio-jump,
 .case-mono-label {
@@ -185,24 +184,16 @@ html[data-theme="mist"] .nav-link.active {
 html[data-theme="mist"] .nav-link:hover:not(.active) {
   color: #d4b5ff;
 }
-html[data-theme="mist"] .about-main .about-role {
-  display: inline-flex !important;
-  width: fit-content;
-  align-items: center;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: #23242b;
-  border: 1px solid rgba(188, 133, 255, 0.45);
-  color: #bc85ff !important;
-  font-size: 15px !important;
-}
-html[data-theme="mist"] .showcase-index {
+.showcase-index {
   display: inline-flex;
   align-self: flex-start;
   padding: 3px 10px;
+  border: 1px solid transparent;
   border-radius: 999px;
+}
+html[data-theme="mist"] .showcase-index {
   background: #23242b;
-  border: 1px solid rgba(188, 133, 255, 0.40);
+  border-color: rgba(188, 133, 255, 0.40);
   color: #bc85ff;
 }
 
@@ -271,7 +262,7 @@ html[data-theme="mist"] .showcase-index {
   background: var(--info-row) !important;
   border: 1px solid rgba(128, 128, 160, 0.12) !important;
 }
-.info-card li span {
+.info-card li > span {
   color: var(--info-muted) !important;
 }
 .info-card li b {

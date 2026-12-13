@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { techFamily, type Locale, type PortfolioProject, type TranslationKey } from './data';
+import type { Locale, PortfolioProject, TranslationKey } from './data';
 import { ChapterRail, scrollToChapterAligned, type ChapterItem } from './ChapterRail';
 import { ProjectShowcaseVisual } from './ProjectShowcaseVisual';
+import { ProjectTags } from './ProjectTags';
 
 interface ProjectCasePageProps {
   project: PortfolioProject;
@@ -31,6 +32,7 @@ export function ProjectCasePage({
 
   const l = (value: { pt: string; en: string; fr?: string; es?: string }) => value[lang] || value.pt;
 
+  const hasCase = 'spine' in project;
   const chapters: ChapterItem[] = useMemo(() => [
     { id: 'case-overview', num: '00', label: tr('caseChapterOverview') },
     { id: 'case-origin', num: '01', label: tr('caseChapterOrigin') },
@@ -39,6 +41,7 @@ export function ProjectCasePage({
   ], [tr]);
 
   useEffect(() => {
+    if (!hasCase) return;
     const ids = ['case-overview', 'case-origin', 'case-decisions', 'case-scope'] as const;
     let rafId = 0;
     const updateActive = () => {
@@ -70,7 +73,7 @@ export function ProjectCasePage({
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [project.slug]);
+  }, [project.slug, hasCase]);
 
   const scrollToChapter = useCallback((id: string) => {
     setActiveChapter(id);
@@ -99,22 +102,16 @@ export function ProjectCasePage({
           <div className="case-head-main">
             <div className="case-index-row">
               <span className="case-mono-index">{project.indexLabel}</span>
-              <span className={`case-status-badge is-${project.statusKind}`}>
+              {hasCase && <span className={`case-status-badge is-${project.statusKind}`}>
                 <i aria-hidden="true" />
                 {l(project.statusLabel)}
-              </span>
-              <span className="case-qualifier">{l(project.qualifier)}</span>
+              </span>}
+              <span className="case-qualifier">{l(hasCase ? project.qualifier : project.subtitle)}</span>
             </div>
             <h1 className="case-title">{l(project.title)}</h1>
             <p className="case-lead">{l(project.description)}</p>
 
-            <div className="case-tags-row" aria-label={tr('caseStackLabel')}>
-              {project.tags.map(tag => (
-                <span key={tag} className={`showcase-pill tech-tag tech-${techFamily(tag)}`}>
-                  {tag}
-                </span>
-              ))}
-            </div>
+            <ProjectTags tags={project.tags} label={tr('caseStackLabel')} />
 
             <div className="case-cta-row">
               {repoUrl ? (
@@ -134,7 +131,7 @@ export function ProjectCasePage({
             </div>
           </div>
 
-          <aside className="case-meta-stack" aria-label="Metadados do projeto">
+          {hasCase && <aside className="case-meta-stack" aria-label="Metadados do projeto">
             <div className="case-meta-row">
               <span>{tr('caseRoleLabel')}</span>
               <strong>{l(project.role)}</strong>
@@ -151,7 +148,7 @@ export function ProjectCasePage({
               <span>{tr('caseStatusLabel')}</span>
               <strong className="is-accent">{l(project.statusLabel)}</strong>
             </div>
-          </aside>
+          </aside>}
         </header>
 
         {/* Large Cover Frame with Click-to-Zoom Lightbox */}
@@ -166,10 +163,11 @@ export function ProjectCasePage({
             <span className="case-zoom-pill">{tr('zoomImage')} ⤢</span>
           </button>
           <figcaption className="case-cover-caption">
-            {l(project.subtitle)} — {l(project.statusLabel)}
+            {l(project.subtitle)}{hasCase && ` — ${l(project.statusLabel)}`}
           </figcaption>
         </figure>
 
+        {hasCase && <>
         {/* 3-Column Hairline Spine */}
         <section className="case-spine" aria-label="Resumo do projeto">
           <div className="case-spine-cell">
@@ -279,6 +277,8 @@ export function ProjectCasePage({
           </div>
         </section>
 
+        </>}
+
         {/* Bottom Case Navigation */}
         <nav className="case-next-nav" aria-label="Navegação entre projetos">
           <button type="button" className="case-next-back" onClick={onBack}>
@@ -295,12 +295,12 @@ export function ProjectCasePage({
         </nav>
       </div>
 
-      <ChapterRail
+      {hasCase && <ChapterRail
         chapters={chapters}
         activeId={activeChapter}
         ariaLabel={tr('chaptersLabel')}
         onSelect={scrollToChapter}
-      />
+      />}
 
       {/* Native HTML <dialog> Lightbox */}
       <dialog

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { techFamily, type Locale, type Theme } from './data';
+import { PROJECTS, techFamily, type Locale, type Theme } from './data';
 
 interface HeroStudioPanelProps {
   theme: Theme;
@@ -103,7 +103,7 @@ export function HeroStudioPanel({ theme, lang, onCycleTheme, onOpenFeatured }: H
 
             <div className="hero-studio-metrics">
               <div>
-                <span>03</span>
+                <span>{PROJECTS.personal.length}</span>
                 <small>{isPt ? 'Projetos' : 'Projects'}</small>
               </div>
               <div>
@@ -161,17 +161,12 @@ export function HeroStudioPanel({ theme, lang, onCycleTheme, onOpenFeatured }: H
               <span className="hero-studio-live">React 19</span>
             </div>
             <div className="hero-studio-stack-grid">
-              {['React', 'TypeScript', 'CSS', 'Vite', 'Tailwind', 'Figma', 'Playwright', 'Node.js'].map(item => (
+              {['React', 'TypeScript', 'CSS', 'Vite', 'Tailwind', 'FastAPI', 'Playwright', 'PostgreSQL'].map(item => (
                 <span key={item} className={`showcase-pill tech-tag tech-${techFamily(item)}`}>
                   {item}
                 </span>
               ))}
             </div>
-            <p className="hero-studio-stack-note">
-              {isPt
-                ? 'Foco em acessibilidade, design systems, responsividade e performance sem dependências pesadas.'
-                : 'Focused on accessibility, design systems, responsive architecture, and lean performance.'}
-            </p>
           </div>
         )}
       </div>

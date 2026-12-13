@@ -142,9 +142,12 @@
   margin-bottom: 32px;
 }
 
-.project-controls-spacer {
-  min-width: 0;
+.project-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9375rem;
 }
+.project-count strong { color: var(--text); font-variant-numeric: tabular-nums; }
 
 .project-type-switch {
   justify-self: center;
@@ -174,9 +177,6 @@
     gap: 12px !important;
   }
 
-  .project-controls-spacer {
-    display: none;
-  }
 
   .project-type-switch,
   .project-view-switch {
@@ -190,14 +190,6 @@
 }
 
 /* ---------- Colored Tech Pills & Compact Cards Mode ---------- */
-.showcase-pills,
-.case-tags-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 4px;
-}
-
 .showcase-pill {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -224,6 +216,34 @@
   overflow: hidden;
 }
 
+.project-lettermark {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 190px;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--showcase-accent), color-mix(in srgb, var(--showcase-accent) 40%, #121020));
+  color: #fff;
+}
+.project-lettermark::before,
+.project-lettermark::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 80%;
+  aspect-ratio: 1;
+  border: 1px solid #ffffff38;
+  border-radius: 50%;
+}
+.project-lettermark::before { inset: -70% auto auto -12%; }
+.project-lettermark::after { inset: auto -16% -88% auto; }
+.project-lettermark strong {
+  font: 650 clamp(2.8rem, 5vw, 4rem)/1 var(--font-display);
+  letter-spacing: -.08em;
+}
 .project-thumb-btn .case-visual-wrap.is-compact {
   height: 100%;
   min-height: 0;
@@ -378,11 +398,6 @@
 .project-grid .project-technologies {
   margin-top: auto;
   padding-top: 12px;
-}
-
-.project-grid .project-tags {
-  min-height: 62px;
-  align-content: flex-start;
 }
 
 .project-grid .project-action {

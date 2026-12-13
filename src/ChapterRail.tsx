@@ -25,25 +25,8 @@ export function scrollToChapterAligned(id: string) {
   const headerHeight = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 80;
   const availableHeight = window.innerHeight - headerHeight;
 
-  if (id === 'portfolio') {
-    const heading = el.querySelector<HTMLElement>('.section-title, .section-header, .container') ?? el;
-    const rect = heading.getBoundingClientRect();
-    const desiredTop = headerHeight + 24;
-    const targetY = Math.max(0, window.scrollY + rect.top - desiredTop);
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-    return;
-  }
-
-  if (id === 'sobre' || id === 'contato') {
-    const contentEl = el.querySelector<HTMLElement>('.container') ?? el;
-    const rect = contentEl.getBoundingClientRect();
-    const centeredOffset = (availableHeight - rect.height) / 2;
-    const desiredTop =
-      rect.height < availableHeight - 40
-        ? headerHeight + Math.min(36, Math.max(22, centeredOffset))
-        : headerHeight + 22;
-    const targetY = Math.max(0, window.scrollY + rect.top - desiredTop);
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  if (el.classList.contains('section')) {
+    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - headerHeight, behavior: 'smooth' });
     return;
   }
 
