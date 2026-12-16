@@ -1393,28 +1393,6 @@ html:has(.evidence-dialog[open]) {
   color: var(--accent);
 }
 
-/* Subtle CSS Scroll-Driven Reveal (keeps opacity: 1 like Void) */
-@supports (animation-timeline: view()) and (animation-range: entry) {
-  @keyframes editorial-rise {
-    from { transform: translate3d(0, 6px, 0); }
-    to { transform: none; }
-  }
-
-  .showcase-card,
-  .case-chapter {
-    animation: editorial-rise 0.6s var(--ease-editorial) both;
-    animation-timeline: view();
-    animation-range: entry 6% entry 40%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .showcase-card,
-  .case-chapter {
-    animation: none !important;
-  }
-}
-
 /* ---------- Chapter Rail (Capítulos da página) ---------- */
 .chapter-rail {
   position: fixed;

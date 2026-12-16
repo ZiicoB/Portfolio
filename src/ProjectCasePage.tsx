@@ -35,20 +35,24 @@ export function ProjectCasePage({
   const hasCase = 'spine' in project;
   const chapters: ChapterItem[] = useMemo(() => [
     { id: 'case-overview', num: '00', label: tr('caseChapterOverview') },
+    ...(hasCase ? [
     { id: 'case-origin', num: '01', label: tr('caseChapterOrigin') },
     { id: 'case-decisions', num: '02', label: tr('caseChapterDecisions') },
     { id: 'case-scope', num: '03', label: tr('caseChapterScope') },
-  ], [tr]);
+    ] : [
+      { id: 'case-cover', num: '01', label: l(project.subtitle) },
+      { id: 'case-next', num: '02', label: tr('nextProject') },
+    ]),
+  ], [tr, hasCase, project.subtitle, lang]);
 
   useEffect(() => {
-    if (!hasCase) return;
-    const ids = ['case-overview', 'case-origin', 'case-decisions', 'case-scope'] as const;
+    const ids = chapters.map(chapter => chapter.id);
     let rafId = 0;
     const updateActive = () => {
       rafId = 0;
       const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48;
       if (nearBottom) {
-        setActiveChapter('case-scope');
+        setActiveChapter(ids[ids.length - 1]);
         return;
       }
       const probeY = Math.max(140, window.innerHeight * 0.34);
@@ -73,7 +77,7 @@ export function ProjectCasePage({
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [project.slug, hasCase]);
+  }, [project.slug, chapters]);
 
   const scrollToChapter = useCallback((id: string) => {
     setActiveChapter(id);
@@ -92,6 +96,7 @@ export function ProjectCasePage({
 
   return (
     <article className="case-page">
+      <ChapterRail lang={lang} chapters={chapters} activeId={activeChapter} ariaLabel={tr('chaptersLabel')} onSelect={scrollToChapter} />
       <div className="case-shell">
         <button type="button" className="case-back-btn" onClick={onBack}>
           ← {tr('backAllProjects')}
@@ -152,7 +157,7 @@ export function ProjectCasePage({
         </header>
 
         {/* Large Cover Frame with Click-to-Zoom Lightbox */}
-        <figure className="case-cover-figure">
+        <figure className="case-cover-figure" id="case-cover">
           <button
             type="button"
             className="case-cover-trigger"
@@ -187,7 +192,7 @@ export function ProjectCasePage({
         {/* Chapter 01 — Origin, Highlight & Architecture Flow */}
         <section id="case-origin" className="case-chapter">
           <div className="case-chapter-aside">
-            <span className="case-mono-label">CAPÍTULO 01</span>
+            <span className="case-mono-label">01</span>
             <h2>{tr('caseOriginHeading')}</h2>
           </div>
           <div className="case-chapter-body">
@@ -216,7 +221,7 @@ export function ProjectCasePage({
         {/* Chapter 02 — Design & Product Decisions */}
         <section id="case-decisions" className="case-chapter">
           <div className="case-chapter-aside">
-            <span className="case-mono-label">CAPÍTULO 02</span>
+            <span className="case-mono-label">02</span>
             <h2>{tr('caseDecisionsHeading')}</h2>
           </div>
           <div className="case-chapter-body case-decisions-list">
@@ -252,7 +257,7 @@ export function ProjectCasePage({
         {/* Chapter 03 — Scope & Next Steps */}
         <section id="case-scope" className="case-chapter">
           <div className="case-chapter-aside">
-            <span className="case-mono-label">CAPÍTULO 03</span>
+            <span className="case-mono-label">03</span>
             <h2>{tr('caseScopeHeading')}</h2>
           </div>
           <div className="case-chapter-body">
@@ -280,7 +285,7 @@ export function ProjectCasePage({
         </>}
 
         {/* Bottom Case Navigation */}
-        <nav className="case-next-nav" aria-label="Navegação entre projetos">
+        <nav id="case-next" className="case-next-nav" aria-label="Navegação entre projetos">
           <button type="button" className="case-next-back" onClick={onBack}>
             ← {tr('backAllProjects')}
           </button>
@@ -295,12 +300,6 @@ export function ProjectCasePage({
         </nav>
       </div>
 
-      {hasCase && <ChapterRail
-        chapters={chapters}
-        activeId={activeChapter}
-        ariaLabel={tr('chaptersLabel')}
-        onSelect={scrollToChapter}
-      />}
 
       {/* Native HTML <dialog> Lightbox */}
       <dialog

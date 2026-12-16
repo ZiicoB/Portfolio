@@ -22,7 +22,7 @@ export function ProjectShowcaseVisual({ project, lang, compact = false }: Projec
             <span className="case-visual-dot" />
             {project.title[lang] || project.title.pt}
           </span>
-          <span className="case-visual-mono">{project.indexLabel} // PREVIEW</span>
+          <span className="case-visual-mono">{project.indexLabel}</span>
         </div>
         <img
           className="case-visual-img"
@@ -41,9 +41,9 @@ export function ProjectShowcaseVisual({ project, lang, compact = false }: Projec
         <div className="case-visual-topbar">
           <span className="case-visual-badge">
             <span className="case-visual-dot" />
-            TOTTEMCAMP // v0.4
+            TottemCamp · v0.4
           </span>
-          <span className="case-visual-mono">COMMUNITY UI</span>
+          <span className="case-visual-mono">community-ui</span>
         </div>
         <div className="tc-mock">
           <aside className="tc-mock-card" aria-hidden="true">
@@ -99,9 +99,9 @@ export function ProjectShowcaseVisual({ project, lang, compact = false }: Projec
         <div className="case-visual-topbar">
           <span className="case-visual-badge">
             <span className="case-visual-dot" />
-            BATTERY MONITOR
+            Battery Monitor
           </span>
-          <span className="case-visual-mono">SYSTEM TRAY HUD</span>
+          <span className="case-visual-mono">system-tray</span>
         </div>
         <div className="bm-mock" aria-hidden="true">
           <div className="bm-row is-alert">
