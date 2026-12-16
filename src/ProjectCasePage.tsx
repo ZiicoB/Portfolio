@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Locale, PortfolioProject, TranslationKey } from './data';
+import { resolveAssetUrl, type Locale, type PortfolioProject, type TranslationKey } from './data';
 import { ChapterRail, scrollToChapterAligned, type ChapterItem } from './ChapterRail';
 import { ProjectShowcaseVisual } from './ProjectShowcaseVisual';
 import { ProjectTags } from './ProjectTags';
@@ -28,22 +28,29 @@ export function ProjectCasePage({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const [originalSize, setOriginalSize] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeChapter, setActiveChapter] = useState('case-overview');
 
-  const l = (value: { pt: string; en: string; fr?: string; es?: string }) => value[lang] || value.pt;
+  const l = (value: { pt: string; en: string }) => value[lang];
+  const gallery = project.gallery ?? [];
+  const serverCategories = project.serverCategories ?? [];
+  const safetyPillars = project.safetyPillars ?? [];
 
-  const hasCase = 'spine' in project;
-  const chapters: ChapterItem[] = useMemo(() => [
-    { id: 'case-overview', num: '00', label: tr('caseChapterOverview') },
-    ...(hasCase ? [
-    { id: 'case-origin', num: '01', label: tr('caseChapterOrigin') },
-    { id: 'case-decisions', num: '02', label: tr('caseChapterDecisions') },
-    { id: 'case-scope', num: '03', label: tr('caseChapterScope') },
-    ] : [
-      { id: 'case-cover', num: '01', label: l(project.subtitle) },
-      { id: 'case-next', num: '02', label: tr('nextProject') },
-    ]),
-  ], [tr, hasCase, project.subtitle, lang]);
+  const chapters: ChapterItem[] = useMemo(() => {
+    const items: ChapterItem[] = [
+      { id: 'case-overview', num: '00', label: tr('caseChapterOverview') },
+      { id: 'case-origin', num: '01', label: tr('caseChapterOrigin') },
+    ];
+    let step = 2;
+    if (gallery.length > 0) {
+      items.push({ id: 'case-screens', num: `0${step}`, label: tr('caseChapterScreens') });
+      step += 1;
+    }
+    items.push({ id: 'case-decisions', num: `0${step}`, label: tr('caseChapterDecisions') });
+    step += 1;
+    items.push({ id: 'case-scope', num: `0${step}`, label: tr('caseChapterScope') });
+    return items;
+  }, [tr, gallery.length]);
 
   useEffect(() => {
     const ids = chapters.map(chapter => chapter.id);
@@ -56,7 +63,7 @@ export function ProjectCasePage({
         return;
       }
       const probeY = Math.max(140, window.innerHeight * 0.34);
-      let current: string = 'case-overview';
+      let current = 'case-overview';
       for (const id of ids) {
         const el = document.getElementById(id);
         if (!el) continue;
@@ -84,15 +91,34 @@ export function ProjectCasePage({
     scrollToChapterAligned(id);
   }, []);
 
-  const openLightbox = () => {
+  const openLightbox = (index: number | null = gallery.length > 0 ? 0 : null) => {
     setOriginalSize(false);
+    setLightboxIndex(index);
     dialogRef.current?.showModal();
     requestAnimationFrame(() => closeBtnRef.current?.focus());
   };
 
   const closeLightbox = () => {
     dialogRef.current?.close();
+    setLightboxIndex(null);
   };
+
+  const stepScreen = useCallback(
+    (delta: number) => {
+      if (gallery.length < 2) return;
+      setLightboxIndex(prev => {
+        const current = prev ?? 0;
+        return (current + delta + gallery.length) % gallery.length;
+      });
+    },
+    [gallery.length],
+  );
+
+  useEffect(() => {
+    setLightboxIndex(null);
+  }, [project.slug]);
+
+  const activeScreen = lightboxIndex !== null && gallery[lightboxIndex] ? gallery[lightboxIndex] : null;
 
   return (
     <article className="case-page">
@@ -102,16 +128,14 @@ export function ProjectCasePage({
           ← {tr('backAllProjects')}
         </button>
 
-        {/* Hero 7fr 5fr */}
         <header id="case-overview" className="case-head">
           <div className="case-head-main">
             <div className="case-index-row">
-              <span className="case-mono-index">{project.indexLabel}</span>
-              {hasCase && <span className={`case-status-badge is-${project.statusKind}`}>
+              <span className={`case-status-badge is-${project.statusKind}`}>
                 <i aria-hidden="true" />
                 {l(project.statusLabel)}
-              </span>}
-              <span className="case-qualifier">{l(hasCase ? project.qualifier : project.subtitle)}</span>
+              </span>
+              <span className="case-qualifier">{l(project.qualifier)}</span>
             </div>
             <h1 className="case-title">{l(project.title)}</h1>
             <p className="case-lead">{l(project.description)}</p>
@@ -119,24 +143,29 @@ export function ProjectCasePage({
             <ProjectTags tags={project.tags} label={tr('caseStackLabel')} />
 
             <div className="case-cta-row">
-              {repoUrl ? (
-                <a className="btn btn-primary" href={repoUrl} target="_blank" rel="noopener noreferrer">
-                  {tr('projectCode')} ↗
-                </a>
-              ) : (
-                <button type="button" className="btn btn-outline" disabled title={tr('missingLink')}>
-                  {tr('projectCode')}
-                </button>
-              )}
               {liveUrl && (
                 <a className="btn btn-primary" href={liveUrl} target="_blank" rel="noopener noreferrer">
                   {tr('projectVisit')} ↗
                 </a>
               )}
+              {repoUrl ? (
+                <a className={liveUrl ? 'btn btn-outline' : 'btn btn-primary'} href={repoUrl} target="_blank" rel="noopener noreferrer">
+                  {tr('projectCode')} ↗
+                </a>
+              ) : (
+                project.isPrivateRepo && (
+                  <span className="case-private-pill">{tr('projectPrivate')}</span>
+                )
+              )}
+              {gallery.length > 0 && (
+                <button type="button" className="btn btn-outline" onClick={() => scrollToChapter('case-screens')}>
+                  {tr('caseJumpScreens')}
+                </button>
+              )}
             </div>
           </div>
 
-          {hasCase && <aside className="case-meta-stack" aria-label="Metadados do projeto">
+          <aside className="case-meta-stack" aria-label={tr('caseMetaAria')}>
             <div className="case-meta-row">
               <span>{tr('caseRoleLabel')}</span>
               <strong>{l(project.role)}</strong>
@@ -153,28 +182,25 @@ export function ProjectCasePage({
               <span>{tr('caseStatusLabel')}</span>
               <strong className="is-accent">{l(project.statusLabel)}</strong>
             </div>
-          </aside>}
+          </aside>
         </header>
 
-        {/* Large Cover Frame with Click-to-Zoom Lightbox */}
         <figure className="case-cover-figure" id="case-cover">
           <button
             type="button"
             className="case-cover-trigger"
-            onClick={openLightbox}
+            onClick={() => openLightbox()}
             aria-label={`${tr('zoomImage')}: ${l(project.title)}`}
           >
             <ProjectShowcaseVisual project={project} lang={lang} />
             <span className="case-zoom-pill">{tr('zoomImage')} ⤢</span>
           </button>
           <figcaption className="case-cover-caption">
-            {l(project.subtitle)}{hasCase && ` — ${l(project.statusLabel)}`}
+            {l(project.subtitle)} — {l(project.statusLabel)}
           </figcaption>
         </figure>
 
-        {hasCase && <>
-        {/* 3-Column Hairline Spine */}
-        <section className="case-spine" aria-label="Resumo do projeto">
+        <section className="case-spine" aria-label={tr('caseSummaryAria')}>
           <div className="case-spine-cell">
             <span className="case-mono-label">{tr('caseProblemLabel')}</span>
             <p>{l(project.spine.problem)}</p>
@@ -189,14 +215,19 @@ export function ProjectCasePage({
           </div>
         </section>
 
-        {/* Chapter 01 — Origin, Highlight & Architecture Flow */}
         <section id="case-origin" className="case-chapter">
           <div className="case-chapter-aside">
             <span className="case-mono-label">01</span>
             <h2>{tr('caseOriginHeading')}</h2>
           </div>
           <div className="case-chapter-body">
-            <p className="case-prose">{l(project.origin)}</p>
+            {l(project.origin)
+              .split('\n\n')
+              .map(paragraph => (
+                <p className="case-prose" key={paragraph}>
+                  {paragraph}
+                </p>
+              ))}
 
             <div className="case-turn-banner">
               <span className="case-turn-figure">{project.highlightValue}</span>
@@ -215,13 +246,84 @@ export function ProjectCasePage({
                 ))}
               </div>
             </div>
+
+            {serverCategories.length > 0 && (
+              <div className="case-flow-block">
+                <span className="case-mono-label">{tr('caseServerCategoriesHeading')}</span>
+                <div className="case-categories-grid">
+                  {serverCategories.map(cat => (
+                    <article className="case-category-card" key={cat.id}>
+                      <div className="case-category-head">
+                        <h3>{l(cat.title)}</h3>
+                        <span>{l(cat.audience)}</span>
+                      </div>
+                      <p>{l(cat.summary)}</p>
+                      {cat.security && <p className="case-category-security">{l(cat.security)}</p>}
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+            {safetyPillars.length > 0 && (
+              <div className="case-flow-block">
+                <span className="case-mono-label">{tr('caseSafetyPillarsHeading')}</span>
+                <div className="case-safety-grid">
+                  {safetyPillars.map(pillar => (
+                    <article className="case-safety-card" key={pillar.title.pt}>
+                      <div className="case-category-head">
+                        <h3>{l(pillar.title)}</h3>
+                        <span>{l(pillar.badge)}</span>
+                      </div>
+                      <ul>
+                        {pillar.points[lang].map(point => (
+                          <li key={point}>{point}</li>
+                        ))}
+                      </ul>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* Chapter 02 — Design & Product Decisions */}
+        {gallery.length > 0 && (
+          <section id="case-screens" className="case-chapter">
+            <div className="case-chapter-aside">
+              <span className="case-mono-label">02</span>
+              <h2>{tr('caseGalleryHeading')}</h2>
+              <p className="case-gallery-hint">{tr('caseGalleryHint')}</p>
+            </div>
+            <div className="case-chapter-body">
+              <div className="case-screens-grid">
+                {gallery.map((item, idx) => (
+                  <figure className="case-screen-card" key={item.src}>
+                    <button
+                      type="button"
+                      className="case-screen-trigger"
+                      onClick={() => openLightbox(idx)}
+                      aria-label={`${tr('zoomImage')}: ${l(item.title)}`}
+                    >
+                      <img src={resolveAssetUrl(item.src)} alt={l(item.title)} loading="lazy" decoding="async" />
+                      <span className="case-screen-badge">{l(item.area)}</span>
+                    </button>
+                    <figcaption className="case-screen-caption">
+                      <div className="case-screen-title-row">
+                        <span className="case-mono-index">{String(idx + 1).padStart(2, '0')}</span>
+                        <strong>{l(item.title)}</strong>
+                      </div>
+                      <p>{l(item.caption)}</p>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section id="case-decisions" className="case-chapter">
           <div className="case-chapter-aside">
-            <span className="case-mono-label">02</span>
+            <span className="case-mono-label">{gallery.length > 0 ? '03' : '02'}</span>
             <h2>{tr('caseDecisionsHeading')}</h2>
           </div>
           <div className="case-chapter-body case-decisions-list">
@@ -254,10 +356,9 @@ export function ProjectCasePage({
           </div>
         </section>
 
-        {/* Chapter 03 — Scope & Next Steps */}
         <section id="case-scope" className="case-chapter">
           <div className="case-chapter-aside">
-            <span className="case-mono-label">03</span>
+            <span className="case-mono-label">{gallery.length > 0 ? '04' : '03'}</span>
             <h2>{tr('caseScopeHeading')}</h2>
           </div>
           <div className="case-chapter-body">
@@ -282,65 +383,76 @@ export function ProjectCasePage({
           </div>
         </section>
 
-        </>}
-
-        {/* Bottom Case Navigation */}
-        <nav id="case-next" className="case-next-nav" aria-label="Navegação entre projetos">
+        <nav id="case-next" className="case-next-nav" aria-label={tr('caseNavAria')}>
           <button type="button" className="case-next-back" onClick={onBack}>
             ← {tr('backAllProjects')}
           </button>
-          <button
-            type="button"
-            className="case-next-link"
-            onClick={() => onOpenProject(nextProject.slug)}
-          >
+          <button type="button" className="case-next-link" onClick={() => onOpenProject(nextProject.slug)}>
             <span>{tr('nextProject')}</span>
             <strong>{l(nextProject.title)} →</strong>
           </button>
         </nav>
       </div>
 
-
-      {/* Native HTML <dialog> Lightbox */}
       <dialog
         ref={dialogRef}
         className="evidence-dialog"
+        data-expanded={originalSize ? 'true' : 'false'}
         aria-labelledby="lightbox-title"
-        onClick={(e) => {
+        onKeyDown={e => {
+          if (gallery.length < 2 || lightboxIndex === null) return;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepScreen(-1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepScreen(1);
+          }
+        }}
+        onClick={e => {
           if (e.target === dialogRef.current) closeLightbox();
         }}
       >
         <div className="evidence-toolbar">
           <span id="lightbox-title" className="case-mono-label">
-            {tr('zoomTitle')} · {l(project.title)}
+            {activeScreen
+              ? `${String((lightboxIndex ?? 0) + 1).padStart(2, '0')} / ${String(gallery.length).padStart(2, '0')} · ${l(activeScreen.title)}`
+              : `${tr('zoomTitle')} · ${l(project.title)}`}
           </span>
           <div className="evidence-actions">
-            <button
-              type="button"
-              className="evidence-btn"
-              aria-pressed={originalSize}
-              onClick={() => setOriginalSize(prev => !prev)}
-            >
-              {tr('zoomOriginal')}
+            {activeScreen && gallery.length > 1 && (
+              <>
+                <button type="button" className="evidence-btn" aria-label={tr('previousScreen')} onClick={() => stepScreen(-1)}>
+                  ←
+                </button>
+                <button type="button" className="evidence-btn" aria-label={tr('nextScreen')} onClick={() => stepScreen(1)}>
+                  →
+                </button>
+              </>
+            )}
+            <button type="button" className="evidence-btn" aria-pressed={originalSize} onClick={() => setOriginalSize(prev => !prev)}>
+              {originalSize ? tr('zoomFit') : tr('zoomOriginal')}
             </button>
-            <button
-              ref={closeBtnRef}
-              type="button"
-              className="evidence-close"
-              onClick={closeLightbox}
-              aria-label={tr('dialogClose')}
-            >
+            <button ref={closeBtnRef} type="button" className="evidence-close" onClick={closeLightbox} aria-label={tr('dialogClose')}>
               ×
             </button>
           </div>
         </div>
         <div className="evidence-viewport" data-original={originalSize ? 'true' : 'false'}>
           <div className="evidence-content">
-            <ProjectShowcaseVisual project={project} lang={lang} />
+            {activeScreen ? (
+              <img
+                className="evidence-gallery-img"
+                src={resolveAssetUrl(activeScreen.src)}
+                alt={l(activeScreen.title)}
+              />
+            ) : (
+              <ProjectShowcaseVisual project={project} lang={lang} />
+            )}
           </div>
         </div>
         <p className="evidence-caption">
-          {l(project.title)} — {l(project.subtitle)}
+          {activeScreen ? l(activeScreen.caption) : `${l(project.title)} — ${l(project.subtitle)}`}
         </p>
       </dialog>
     </article>

@@ -115,7 +115,7 @@ export function HCaptchaWidget({
         containerRef.current.innerHTML = '';
         const id = api.render(containerRef.current, {
           sitekey,
-          theme: theme === 'light' ? 'light' : 'dark',
+          theme: 'dark',
           hl: lang,
           size: compact ? 'compact' : 'normal',
           callback: (token: string) => callbacksRef.current.onVerify(token),

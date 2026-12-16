@@ -7,26 +7,69 @@ interface HeroStudioPanelProps {
   onOpenFeatured: () => void;
 }
 
-type StudioTab = 'interface' | 'tokens' | 'stack';
+type StudioTab = 'interface' | 'library' | 'stack';
 
 const FILES: { id: StudioTab; name: string; ext: string }[] = [
   { id: 'interface', name: 'tottemcamp', ext: '.tsx' },
-  { id: 'tokens', name: 'tokens', ext: '.css' },
+  { id: 'library', name: 'morse-chat', ext: '.ts' },
   { id: 'stack', name: 'stack', ext: '.json' },
 ];
 
-// Mirrors the theme tokens in unslop.css.
-const THEME_TOKENS: Record<Theme, { label: string; bg: string; surface: string; text: string; accent: string }> = {
-  mist: { label: 'Graphite', bg: '#141415', surface: '#19191b', text: '#ededed', accent: '#6d4ae0' },
-  night: { label: 'Night', bg: '#0b0d14', surface: '#11141c', text: '#eef0f5', accent: '#6d4ae0' },
-  light: { label: 'Light', bg: '#fafafa', surface: '#ffffff', text: '#171717', accent: '#5b3fc4' },
-};
-
-const COPY: Record<Locale, { featured: string; open: string; tabs: string; projects: string; locales: string }> = {
-  pt: { featured: 'case em destaque', open: 'Abrir estudo de caso', tabs: 'Arquivos do estúdio', projects: 'projetos', locales: 'idiomas' },
-  en: { featured: 'featured case', open: 'Open case study', tabs: 'Studio files', projects: 'projects', locales: 'locales' },
-  fr: { featured: 'projet à la une', open: "Ouvrir l'étude de cas", tabs: 'Fichiers du studio', projects: 'projets', locales: 'langues' },
-  es: { featured: 'caso destacado', open: 'Abrir caso de estudio', tabs: 'Archivos del estudio', projects: 'proyectos', locales: 'idiomas' },
+const COPY: Record<
+  Locale,
+  {
+    featured: string;
+    libraryComment: string;
+    open: string;
+    tabs: string;
+    projects: string;
+    roleLabel: string;
+    previewThreads: { title: string; replies: string; detail: string }[];
+    channels: string[];
+  }
+> = {
+  pt: {
+    featured: 'case principal · plataforma web',
+    libraryComment: 'biblioteca rich-text multi-instância',
+    open: 'Abrir estudo de caso',
+    tabs: 'Arquivos do estúdio',
+    projects: 'projetos',
+    roleLabel: 'Front-end & UI',
+    channels: ['# geral', '# fórum-ui', '# dev-api'],
+    previewThreads: [
+      {
+        title: 'Arquitetura de canais e threads',
+        replies: '12 respostas',
+        detail: 'Navegação preservada entre servidores e tópicos sem perder contexto',
+      },
+      {
+        title: 'Sistema de cargos e permissões',
+        replies: '8 respostas',
+        detail: 'Acesso por equipe e função no servidor',
+      },
+    ],
+  },
+  en: {
+    featured: 'flagship case · web platform',
+    libraryComment: 'multi-instance rich-text library',
+    open: 'Open case study',
+    tabs: 'Studio files',
+    projects: 'projects',
+    roleLabel: 'Front-end & UI',
+    channels: ['# general', '# ui-forum', '# api-dev'],
+    previewThreads: [
+      {
+        title: 'Channel & thread architecture',
+        replies: '12 replies',
+        detail: 'Preserved navigation across servers and topics without losing context',
+      },
+      {
+        title: 'Roles & permissions system',
+        replies: '8 replies',
+        detail: 'Scoped server access by team and member role',
+      },
+    ],
+  },
 };
 
 const K = ({ children }: { children: ReactNode }) => <span className="t-key">{children}</span>;
@@ -43,49 +86,44 @@ function strings(items: string[]) {
   ));
 }
 
-function Swatch({ color }: { color: string }) {
-  return <i className="editor-swatch" style={{ background: color }} aria-hidden="true" />;
-}
-
-/** Hero moment: an editor window showing the featured case, the live theme tokens and the stack. */
-export function HeroStudioPanel({ theme, lang, onOpenFeatured }: HeroStudioPanelProps) {
+/** Hero moment: an editor window showing the flagship project, rich-text library API, and verified stack. */
+export function HeroStudioPanel({ lang, onOpenFeatured }: HeroStudioPanelProps) {
   const [tab, setTab] = useState<StudioTab>('interface');
-  const tokens = THEME_TOKENS[theme];
-  const copy = COPY[lang] ?? COPY.en;
+  const copy = COPY[lang];
 
   let lines: ReactNode[] = [];
   if (tab === 'interface') {
     lines = [
-      <C>// {copy.featured} · v0.4</C>,
+      <C>// {copy.featured}</C>,
       <><K>export const</K> tottemcamp <P>= {'{'}</P></>,
-      <>  type<P>:</P> <S>"community platform"</S><P>,</P></>,
-      <>  features<P>: [</P>{strings(['servers', 'forums', 'real-time chat'])}<P>],</P></>,
-      <>  stack<P>: [</P>{strings(['React', 'TypeScript', 'FastAPI'])}<P>],</P></>,
+      <>  focus<P>:</P> <S>"Front-end & UI Architecture"</S><P>,</P></>,
+      <>  modules<P>: [</P>{strings(['servers', 'forums', 'real-time chat'])}<P>],</P></>,
+      <>  stack<P>: [</P>{strings(['React', 'TypeScript', 'FastAPI', 'PostgreSQL'])}<P>],</P></>,
       <P>{'};'}</P>,
       'preview',
       <button type="button" className="editor-open" onClick={onOpenFeatured}>
         {copy.open} <span aria-hidden="true">→</span>
       </button>,
     ];
-  } else if (tab === 'tokens') {
+  } else if (tab === 'library') {
     lines = [
-      <><K>:root</K><P>[</P>data-theme<P>=</P><S>"{theme}"</S><P>] {'{'}</P></>,
-      <>  --bg<P>:</P> <Swatch color={tokens.bg} /><span className="t-num">{tokens.bg}</span><P>;</P></>,
-      <>  --surface<P>:</P> <Swatch color={tokens.surface} /><span className="t-num">{tokens.surface}</span><P>;</P></>,
-      <>  --text<P>:</P> <Swatch color={tokens.text} /><span className="t-num">{tokens.text}</span><P>;</P></>,
-      <>  --accent<P>:</P> <Swatch color={tokens.accent} /><span className="t-num">{tokens.accent}</span><P>;</P></>,
-      <>  --font-sans<P>:</P> <S>"Inter"</S><P>;</P></>,
-      <>  --font-mono<P>:</P> <S>"JetBrains Mono"</S><P>;</P></>,
-      <P>{'}'}</P>,
+      <C>// {copy.libraryComment}</C>,
+      <><K>import</K> {'{'} createChatComposer {'}'} <K>from</K> <S>'tottem-chat-composer'</S><P>;</P></>,
+      <></>,
+      <><K>const</K> composer <P>=</P> createChatComposer<P>(</P>root<P>, {'{'}</P></>,
+      <>  format<P>:</P> <S>"::tottem-rich::"</S><P>,</P></>,
+      <>  highlight<P>:</P> <S>"shiki (lazy)"</S><P>,</P></>,
+      <>  sanitization<P>:</P> <S>"strict-allowlist"</S><P>,</P></>,
+      <>  tests<P>:</P> <S>"Vitest + jsdom"</S><P>,</P></>,
+      <P>{'});'}</P>,
     ];
   } else {
     lines = [
       <P>{'{'}</P>,
-      <>  <K>"frontend"</K><P>: [</P></>,
-      <>    {strings(['React', 'TypeScript', 'CSS', 'Vite', 'Tailwind'])}</>,
-      <>  <P>],</P></>,
-      <>  <K>"backend"</K><P>: [</P>{strings(['FastAPI', 'PostgreSQL'])}<P>],</P></>,
-      <>  <K>"testing"</K><P>: [</P>{strings(['Playwright'])}<P>]</P></>,
+      <>  <K>"frontend"</K><P>: [</P>{strings(['React', 'TypeScript', 'CSS', 'Vite', 'Shiki'])}<P>],</P></>,
+      <>  <K>"backend"</K><P>: [</P>{strings(['FastAPI', 'Node.js', 'PostgreSQL', 'Supabase'])}<P>],</P></>,
+      <>  <K>"testing"</K><P>: [</P>{strings(['Vitest', 'Playwright', 'Lighthouse'])}<P>],</P></>,
+      <>  <K>"desktop"</K><P>: [</P>{strings(['Electron', 'Python Tkinter'])}<P>]</P></>,
       <P>{'}'}</P>,
     ];
   }
@@ -109,25 +147,27 @@ export function HeroStudioPanel({ theme, lang, onOpenFeatured }: HeroStudioPanel
         </div>
 
         <div className="editor-body" role="tabpanel">
-          {lines.map((line, i) => (
+          {lines.map((line, i) =>
             line === 'preview' ? (
               <div className="editor-row" key={`preview-${tab}`}>
                 <span className="editor-ln" aria-hidden="true">{i + 1}</span>
                 <div className="editor-preview" aria-hidden="true">
                   <div className="editor-preview-rail">
-                    <span># geral</span>
-                    <span className="is-on"># fórum-design</span>
-                    <span># voz-dev</span>
+                    {copy.channels.map((channel, idx) => (
+                      <span key={channel} className={idx === 1 ? 'is-on' : undefined}>
+                        {channel}
+                      </span>
+                    ))}
                   </div>
                   <div className="editor-preview-main">
-                    <div className="editor-thread is-active">
-                      <strong>Arquitetura de canais e threads <small>12 respostas</small></strong>
-                      <span>Navegação entre servidores e tópicos sem perder contexto</span>
-                    </div>
-                    <div className="editor-thread">
-                      <strong>Sistema de cargos e permissões <small>8 respostas</small></strong>
-                      <span>Acesso por equipe e função no servidor</span>
-                    </div>
+                    {copy.previewThreads.map((thread, idx) => (
+                      <div className={idx === 0 ? 'editor-thread is-active' : 'editor-thread'} key={thread.title}>
+                        <strong>
+                          {thread.title} <small>{thread.replies}</small>
+                        </strong>
+                        <span>{thread.detail}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -136,18 +176,18 @@ export function HeroStudioPanel({ theme, lang, onOpenFeatured }: HeroStudioPanel
                 <span className="editor-ln" aria-hidden="true">{i + 1}</span>
                 <code className="editor-line">{line}</code>
               </div>
-            )
-          ))}
+            ),
+          )}
         </div>
 
         <div className="editor-status">
           <span className="editor-status-theme">
-            <i style={{ background: tokens.accent }} aria-hidden="true" />
-            {tokens.label}
+            <i style={{ background: '#6d4ae0' }} aria-hidden="true" />
+            {copy.roleLabel}
           </span>
           <span className="editor-status-meta">
-            <span>{PROJECTS.personal.length} {copy.projects}</span>
-            <span>2 {copy.locales}</span>
+            <span>{PROJECTS.length} {copy.projects}</span>
+            <span>PT · EN</span>
           </span>
         </div>
       </div>

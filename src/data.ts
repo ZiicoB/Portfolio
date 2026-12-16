@@ -1,14 +1,12 @@
-// Centralized editable portfolio content (migrated from original JavaScript).
-// Skill levels are illustrative and MUST be verified before publishing.
-export type Locale = "pt" | "en" | "fr" | "es";
-export type BaseLocale = "pt" | "en";
-export type Theme = "night" | "mist" | "light";
+// Centralized portfolio content: profile, translations (PT/EN), case studies, experience, and skills.
+export type Locale = "pt" | "en";
+export type Theme = "night";
 export type Panel = "projects" | "experience";
-export type ProjectKind = "company" | "personal";
 export type ProjectViewMode = "list" | "card";
 export type SkillCategory = "language" | "frontend" | "backend" | "database" | "dev" | "testing" | "ai";
-export type Localized = Record<BaseLocale, string> & Partial<Record<Locale, string>>;
+export type Localized = Record<Locale, string>;
 export type CaseStatusKind = "implemented" | "partial" | "concept";
+
 export interface CaseDecision {
   status: CaseStatusKind;
   statusLabel: Localized;
@@ -17,25 +15,51 @@ export interface CaseDecision {
   decision: Localized;
   why: Localized;
 }
+
 export interface CaseFlowStep {
   step: string;
   title: Localized;
   detail: Localized;
 }
-export interface ProjectSummary {
+
+export interface ProjectScreenshot {
+  src: string;
+  title: Localized;
+  caption: Localized;
+  area: Localized;
+}
+
+export interface ServerCategoryItem {
+  id: string;
+  title: Localized;
+  audience: Localized;
+  summary: Localized;
+  security?: Localized;
+}
+
+export interface CaseSafetyPillar {
+  title: Localized;
+  badge: Localized;
+  points: Record<Locale, string[]>;
+}
+
+export interface ProjectCase {
   slug: string;
+  category: "frontend" | "systems";
   indexLabel: string;
   title: Localized;
   subtitle: Localized;
   description: Localized;
+  cardSummary: Localized;
   tags: string[];
   projectColor: string;
   image: string | null;
+  gallery?: ProjectScreenshot[];
+  serverCategories?: ServerCategoryItem[];
+  safetyPillars?: CaseSafetyPillar[];
   live: string;
   repo: string;
-}
-
-interface ProjectCase extends ProjectSummary {
+  isPrivateRepo?: boolean;
   qualifier: Localized;
   role: Localized;
   platform: Localized;
@@ -44,7 +68,6 @@ interface ProjectCase extends ProjectSummary {
   highlightValue: string;
   highlightText: Localized;
   problemLine: Localized;
-  focusPills: string[];
   spine: {
     problem: Localized;
     decision: Localized;
@@ -58,7 +81,9 @@ interface ProjectCase extends ProjectSummary {
     next: Localized[];
   };
 }
-export type PortfolioProject = ProjectCase | ProjectSummary;
+
+export type PortfolioProject = ProjectCase;
+
 export interface ExperienceEntry {
   stage: "built" | "ongoing" | "next";
   project?: string;
@@ -66,15 +91,17 @@ export interface ExperienceEntry {
   title: Localized;
   role: Localized;
   description: Localized;
-  points: Record<BaseLocale, string[]> & Partial<Record<Locale, string[]>>;
+  points: Record<Locale, string[]>;
   tech: string[];
 }
+
 export interface SkillEntry {
   name: string;
   desc: Localized;
-  level?: number;
 }
+
 export const THEMES: Theme[] = ["night"];
+
 export const PROFILE: {
   github: string;
   linkedin: string;
@@ -84,118 +111,82 @@ export const PROFILE: {
   web3formsKey: string;
   hcaptchaSitekey: string;
 } = {
-  github: "",
-  linkedin: "",
+  github: "https://github.com/ZiicoB",
+  linkedin: "https://www.linkedin.com/in/adriano-barnard-555354150/",
   email: "",
-  resume: "", // local path or HTTPS link to actual CV PDF (leave empty until provided)
-  photo: "", // local path or HTTPS link to your profile photo
+  resume: "",
+  photo: "https://avatars.githubusercontent.com/u/132504265?v=4",
   web3formsKey: "b147b665-c8c2-4c81-a8d5-45376365bded",
   hcaptchaSitekey: "50b2fe65-b00b-4b9e-ad62-3ba471098be2",
 };
 
 export const TRANSLATIONS = {
   pt: {
+    skipToContent: "Pular para o conteúdo principal",
     journeyHeading: "Minha trajetória",
-    labTitle: "Competências na prática",
     navSkills: "Competências",
-    labDesign: "Design e produto",
-    labImplementation: "Desenvolvimento",
-    labArchitecture: "Arquitetura da Informação",
-    labPrototype: "Prototipagem",
+    labDesign: "Design & UI Engineering",
+    labImplementation: "Front-end & Linguagens",
+    labArchitecture: "Arquitetura de UI",
+    labPrototype: "Design Systems & Tokens",
     labAccessibility: "Acessibilidade (WCAG 2.2)",
-    labUsability: "Testes de Usabilidade",
-    labTesting: "A/B Testing",
-    labAI: "LLMs & IA Aplicada",
-    labAutomation: "Automação (n8n)",
-    labCritical: "Pensamento Crítico & Analítico",
-    labProduct: "Visão de Produto",
-    labDetail: "Atenção aos Detalhes",
-    labAdapt: "Adaptabilidade",
-    labToolsMore: "Mais tecnologias e ferramentas",
-    labDemoSelect: "Escolha uma demonstração",
-    labTech: "Tecnologias",
-    labSoft: "Soft skills",
-    labProblem: "Resolução de problemas",
-    labMessage: "Escreva uma mensagem para o fórum…",
-    labChat: "Compositor de mensagens",
-    labPreview: "Prévia",
-    labEdit: "Editar",
-    labEmpty: "Sua prévia aparece aqui.",
-    labType: "Contrato de mensagem",
-    labTypeNote: "Exemplo ilustrativo. TypeScript checa tipos na compilação. Aqui, JavaScript valida o dado recebido em tempo de execução.",
-    labInvalid: "Testar dado inválido",
-    labFix: "Aplicar correção",
-    labValid: "Válido",
-    labExpected: "Esperado",
-    labFilter: "Filtrar livros pelo título",
-    labBook: "Catálogo de livros",
-    labBookNote: "Filtro em JavaScript inspirado na Biblioteca de Livros, criada em Python.",
-    labResults: "Resultados",
-    labAccess: "Rótulo de um campo",
-    labBefore: "Ver antes",
-    labQA: "Na primeira versão, a dica desaparece ao digitar. A correção mantém um rótulo visível.",
-    labDecision: "Preservar o contexto",
-    labConstraint: "Ao alternar entre chat e fórum, como saber qual comunidade está aberta?",
-    labSolution: "No TottemCamp, a barra de servidores fica visível e o canal ativo continua marcado.",
-    labReveal: "Ver decisão",
-    labHide: "Recolher",
-    navHome: "Casa",
+    labUsability: "Editores Rich-Text",
+    labTesting: "Testes & Qualidade",
+    labAI: "LLMs & Automação",
+    navHome: "Início",
     navAbout: "Sobre",
     navPortfolio: "Portfólio",
     navContact: "Contato",
     backTop: "Voltar ao topo",
-    heroStatus: "Disponível para novos projetos",
-    heroRole: "Desenvolvedor full stack",
-    heroSummary: "Crio interfaces e APIs em TypeScript. Exploro automação e inteligência artificial nos meus projetos.",
+    heroStatus: "Disponível para projetos Front-end & Full Stack",
+    heroRole: "Desenvolvedor Front-end & UI",
+    heroSummary:
+      "Desenvolvo aplicações web com foco em arquitetura de software, interfaces intuitivas e desempenho, transformando ideias em soluções digitais funcionais, modernas e escaláveis.",
     projectSingular: "projeto",
     projectPlural: "projetos",
+    projectsOwnershipNote: "100% autoria própria · Front-end & Back-end",
     heroPrimary: "Ver meu portfólio",
     heroSecondary: "Entrar em contato",
     aboutHeading: "Sobre mim",
-    aboutName: "Adriano",
-    aboutSurname: "Barnard",
-    aboutText: "Sou desenvolvedor de software Full Stack com foco em Back-end. Transformo ideias e necessidades em soluções tecnológicas, desde o planejamento e a arquitetura de sistemas até o desenvolvimento de APIs, interfaces, bancos de dados e integração de serviços.\n\nTenho interesse em automação, inteligência artificial, infraestrutura e segurança de software, buscando construir aplicações eficientes, escaláveis e de fácil manutenção.\n\nDesenvolvo projetos independentes, como o TottemCamp, Morse Editor, Morse Chat-Web, Morse Forum e Camp-Auditor, nos quais aplico meus conhecimentos, exploro novas tecnologias e enfrento diferentes desafios de desenvolvimento.",
+    aboutText:
+      "Sou desenvolvedor Full Stack, formado em Ciência da Computação e Administração de Empresas, com foco em Engenharia de UI e Arquitetura de Software.\n\nNa Administração, meu foco esteve na resolução de problemas, na otimização de processos e na melhoria da experiência do cliente. Aplico esses conhecimentos ao desenvolvimento de software, conciliando as necessidades dos usuários com os objetivos do negócio.\n\nEm meus projetos autorais, sou responsável por todo o ciclo de desenvolvimento, desde o planejamento, a arquitetura de software e o design de interfaces até a implementação do Front-end, Back-end e infraestrutura.\n\nEntre meus principais projetos estão o TottemCamp, uma plataforma de comunicação e gestão de comunidades, e as bibliotecas de edição rich-text Morse Chat-Web e MorseJs_Forum.",
     aboutCta: "Baixe meu currículo",
-    aboutCard1Title: "Foco profissional",
-    aboutCard1A: "Desenvolvimento full stack",
-    aboutCard1ALabel: "Principal",
-    aboutCard1B: "APIs e integração de serviços",
-    aboutCard1BLabel: "Back-end",
-    aboutCard1C: "Busca por oportunidade na área",
-    aboutCard1CLabel: "Objetivo",
-    aboutCard2Title: "Aprendizado e formação",
-    aboutCard2A: "Front-end, back-end e qualidade de software (QA)",
-    aboutCard2ALabel: "Interesses",
-    aboutCard2B: "Desenvolvimento mobile",
-    aboutCard2BLabel: "Quero aprender",
-    aboutCard2C: "React, TypeScript e PostgreSQL",
-    aboutCard2CLabel: "Stack",
-    aboutCard3Title: "Idiomas e formato",
+    aboutCard1Title: "Especialidade Front-end",
+    aboutCard1A: "React, TypeScript & CSS",
+    aboutCard1ALabel: "Interface",
+    aboutCard1B: "Editores rich-text & UI",
+    aboutCard1BLabel: "Bibliotecas",
+    aboutCard1C: "WCAG 2.2 & responsividade",
+    aboutCard1CLabel: "Qualidade",
+    aboutCard2Title: "Base Full Stack",
+    aboutCard2A: "FastAPI, Node.js & REST",
+    aboutCard2ALabel: "Back-end",
+    aboutCard2B: "PostgreSQL & Supabase RLS",
+    aboutCard2BLabel: "Dados",
+    aboutCard2C: "Vitest, Playwright & unittest",
+    aboutCard2CLabel: "Testes",
+    aboutCard3Title: "Idiomas e atuação",
     aboutCard3A: "Português",
     aboutCard3ALabel: "Nativo",
     aboutCard3B: "Inglês",
-    aboutCard3BLabel: "Em evolução",
-    aboutCard3C: "Remoto / híbrido / presencial",
-    aboutCard3CLabel: "Flexível",
+    aboutCard3BLabel: "Leitura técnica",
+    aboutCard3C: "Remoto / híbrido",
+    aboutCard3CLabel: "Formato",
     portfolioHeading: "Portfólio",
     portfolioTabProjects: "Projetos",
     portfolioTabExperience: "Experiências",
-    portfolioTabSkills: "Habilidades",
-    company: "Empresa",
-    personal: "Pessoal",
-    emptyCompanyTitle: "Projetos de empresa",
-    emptyCompanyText: "Os projetos para empresas estarão disponíveis aqui em breve.",
     projectVisit: "Demonstração",
     projectCode: "GitHub",
+    projectPrivate: "Privado",
     projectDetails: "Detalhes do projeto",
-    projectNoImage: "Captura em breve",
     backAllProjects: "Todos os projetos",
     previousProject: "Projeto anterior",
     authentication: "Autenticação",
     nextProject: "Próximo projeto",
-    zoomImage: "Ampliar captura",
-    zoomOriginal: "Tamanho original",
-    zoomTitle: "Imagem ampliada",
+    zoomImage: "Ampliar prévia",
+    zoomOriginal: "Expandir",
+    zoomFit: "Ajustar",
+    zoomTitle: "Visualização ampliada",
     caseRoleLabel: "Papel",
     casePlatformLabel: "Plataforma",
     caseStatusLabel: "Estado",
@@ -206,11 +197,21 @@ export const TRANSLATIONS = {
     caseWhyLabel: "Por quê",
     caseOriginHeading: "Origem e problema",
     caseFlowHeading: "Arquitetura e fluxo",
-    caseDecisionsHeading: "Decisões de design e produto",
+    caseServerCategoriesHeading: "Categorias de servidores e aplicações exclusivas",
+    caseSafetyPillarsHeading: "Proteção de menores, Streams +18 e Administração 2FA",
+    caseGalleryHeading: "Telas reais do sistema (01 a 09)",
+    caseGalleryHint: "Clique em qualquer tela para ampliar e navegar entre as 9 capturas.",
+    caseJumpScreens: "Ver as 9 telas do sistema ↓",
+    previousScreen: "Tela anterior",
+    nextScreen: "Próxima tela",
+    caseChapterScreens: "Telas",
+    caseDecisionsHeading: "Decisões de engenharia e UI",
     caseScopeHeading: "Escopo atual e próximos passos",
     caseImplementedTitle: "O que já está estruturado",
     caseNextTitle: "Próxima etapa",
-    footerRole: "Front-end & UI",
+    caseMetaAria: "Metadados do projeto",
+    caseSummaryAria: "Resumo do projeto",
+    caseNavAria: "Navegação entre projetos",
     viewList: "Lista",
     viewCard: "Cards",
     chaptersLabel: "Capítulos da página",
@@ -223,11 +224,10 @@ export const TRANSLATIONS = {
     caseChapterDecisions: "Decisões",
     caseChapterScope: "Escopo",
     skillCategoryLanguages: "Linguagens",
-    skillCategoryTools: "Ferramentas",
-    skillsDisclaimer: "Níveis por autoavaliação",
+    skillCategoryTools: "Ferramentas & Infra",
     contactHeading: "Contato",
-    contactTitle: "Outros canais",
-    contactMailLabel: "Prefere e-mail? Entre em contato diretamente em:",
+    contactTitle: "Canais diretos",
+    contactDirectNote: "Respondo rapidamente pelo formulário ao lado ou via LinkedIn e GitHub.",
     formName: "Nome",
     formEmail: "E-mail",
     formMessage: "Mensagem",
@@ -235,438 +235,84 @@ export const TRANSLATIONS = {
     formSending: "Enviando...",
     formSent: "Mensagem enviada com sucesso! Em breve entro em contato.",
     formError: "Não foi possível enviar agora. Tente novamente em instantes.",
-    captchaPrompt: "Confirme no hCaptcha abaixo para enviar sua mensagem:",
     captchaRequired: "Complete o hCaptcha para concluir o envio.",
     captchaLoadError: "Não foi possível carregar o hCaptcha. Verifique sua conexão e tente novamente.",
-    captchaCancel: "Cancelar",
     formNamePlaceholder: "Seu nome",
     formEmailPlaceholder: "Seu endereço de e-mail",
-    formMessagePlaceholder: "Sua mensagem",
+    formMessagePlaceholder: "Conte sobre a vaga, projeto ou desafio técnico…",
     invalidForm: "Preencha nome, e-mail válido e mensagem para continuar.",
-    missingLink: "Adicione seus links reais no arquivo app.js para ativar este botão.",
-    missingEmail: "Adicione seu e-mail real no arquivo app.js para preparar o envio por e-mail.",
-    copiedMessage: "Mensagem copiada. Cole no seu e-mail preferido.",
-    skillAreaLabel: "Área",
-    skillLevelLabel: "Nível",
-    resumeMissing: "Currículo em breve",
+    missingLink: "Link ainda não configurado no perfil.",
+    missingEmail: "Use o formulário ou o LinkedIn para entrar em contato.",
+    copiedMessage: "Mensagem copiada para a área de transferência.",
     dialogClose: "Fechar",
-  },
-  fr: {
-    journeyHeading: "Mon parcours",
-    labTitle: "Compétences en pratique",
-    navSkills: "Compétences",
-    labDesign: "Design et produit",
-    labImplementation: "Développement",
-    labArchitecture: "Architecture de l’information",
-    labPrototype: "Prototypage",
-    labAccessibility: "Accessibilité (WCAG 2.2)",
-    labUsability: "Tests d’utilisabilité",
-    labTesting: "Tests A/B",
-    labAI: "LLM et IA appliquée",
-    labAutomation: "Automatisation (n8n)",
-    labCritical: "Esprit critique et analytique",
-    labProduct: "Vision produit",
-    labDetail: "Souci du détail",
-    labAdapt: "Adaptabilité",
-    labToolsMore: "Autres technologies et outils",
-    labDemoSelect: "Choisir une démonstration",
-    labTech: "Technologies",
-    labSoft: "Savoir-être",
-    labProblem: "Résolution de problèmes",
-    labMessage: "Écrivez un message pour le forum…",
-    labChat: "Éditeur de messages",
-    labPreview: "Aperçu",
-    labEdit: "Modifier",
-    labEmpty: "Votre aperçu apparaît ici.",
-    labType: "Contrat de message",
-    labTypeNote: "Exemple illustratif. TypeScript vérifie les types à la compilation. Ici, JavaScript valide la donnée à l’exécution.",
-    labInvalid: "Tester une donnée invalide",
-    labFix: "Corriger",
-    labValid: "Valide",
-    labExpected: "Type attendu",
-    labFilter: "Filtrer les livres par titre",
-    labBook: "Catalogue de livres",
-    labBookNote: "Filtre JavaScript inspiré du catalogue de livres créé en Python.",
-    labResults: "Résultats",
-    labAccess: "Libellé du champ",
-    labBefore: "Voir avant",
-    labQA: "Dans la première version, l’indice disparaît à la saisie. La correction garde un libellé visible.",
-    labDecision: "Préserver le contexte",
-    labConstraint: "Comment savoir quelle communauté est ouverte en passant du chat au forum ?",
-    labSolution: "TottemCamp garde la liste des serveurs visible et signale le canal actif.",
-    labReveal: "Voir la décision",
-    labHide: "Replier",
-    navHome: "Accueil",
-    navAbout: "À propos",
-    navPortfolio: "Portfolio",
-    navContact: "Contact",
-    backTop: "Retour en haut",
-    heroStatus: "Disponible pour de nouveaux projets",
-    heroRole: "Développeur full stack",
-    heroSummary: "Je développe des interfaces et des API en TypeScript et j’explore l’automatisation et l’IA dans mes projets.",
-    projectSingular: "projet",
-    projectPlural: "projets",
-    heroPrimary: "Voir mon portfolio",
-    heroSecondary: "Me contacter",
-    aboutHeading: "À propos",
-    aboutName: "Adriano",
-    aboutSurname: "Barnard",
-    aboutText: "Je suis développeur logiciel full stack, spécialisé en back-end. Je transforme des idées et des besoins en solutions techniques, de la planification et de l’architecture des systèmes au développement d’API, d’interfaces et de bases de données, ainsi qu’à l’intégration de services.\n\nJe m’intéresse à l’automatisation, à l’intelligence artificielle, à l’infrastructure et à la sécurité logicielle pour construire des applications performantes, évolutives et faciles à maintenir.\n\nJe développe des projets indépendants comme TottemCamp, Morse Editor, Morse Chat-Web, Morse Forum et Camp-Auditor. Ils me permettent de mettre mes connaissances en pratique, d’explorer de nouvelles technologies et de relever des défis variés.",
-    aboutCta: "Télécharger mon CV",
-    aboutCard1Title: "Focus professionnel",
-    aboutCard1A: "Développement full stack",
-    aboutCard1ALabel: "Principal",
-    aboutCard1B: "API et intégration de services",
-    aboutCard1BLabel: "Back-end",
-    aboutCard1C: "Recherche d'opportunités",
-    aboutCard1CLabel: "Objectif",
-    aboutCard2Title: "Apprentissage & formation",
-    aboutCard2A: "Front-end, back-end et qualité logicielle (QA)",
-    aboutCard2ALabel: "Intérêts",
-    aboutCard2B: "Développement mobile",
-    aboutCard2BLabel: "À explorer",
-    aboutCard2C: "React, TypeScript et PostgreSQL",
-    aboutCard2CLabel: "Stack",
-    aboutCard3Title: "Langues & format",
-    aboutCard3A: "Portugais",
-    aboutCard3ALabel: "Natif",
-    aboutCard3B: "Anglais",
-    aboutCard3BLabel: "En progression",
-    aboutCard3C: "À distance / hybride / sur site",
-    aboutCard3CLabel: "Flexible",
-    portfolioHeading: "Portfolio",
-    portfolioTabProjects: "Projets",
-    portfolioTabExperience: "Expériences",
-    portfolioTabSkills: "Compétences",
-    company: "Entreprise",
-    personal: "Personnel",
-    emptyCompanyTitle: "Projets d'entreprise",
-    emptyCompanyText: "Les projets réalisés en entreprise seront bientôt disponibles ici.",
-    projectVisit: "Démo en direct",
-    projectCode: "GitHub",
-    projectDetails: "Détails du projet",
-    projectNoImage: "Capture bientôt",
-    backAllProjects: "Tous les projets",
-    previousProject: "Projet précédent",
-    authentication: "Authentification",
-    nextProject: "Projet suivant",
-    zoomImage: "Agrandir la capture",
-    zoomOriginal: "Taille réelle",
-    zoomTitle: "Image agrandie",
-    caseRoleLabel: "Rôle",
-    casePlatformLabel: "Plateforme",
-    caseStatusLabel: "État",
-    caseStackLabel: "Stack",
-    caseProblemLabel: "Problème",
-    caseDecisionLabel: "Décision",
-    caseDeliveryLabel: "Livraison",
-    caseWhyLabel: "Pourquoi",
-    caseOriginHeading: "Origine et problème",
-    caseFlowHeading: "Architecture et flux",
-    caseDecisionsHeading: "Décisions de design et produit",
-    caseScopeHeading: "Périmètre actuel et suite",
-    caseImplementedTitle: "Ce qui est déjà structuré",
-    caseNextTitle: "Prochaine étape",
-    footerRole: "Front-end & UI",
-    viewList: "Liste",
-    viewCard: "Cartes",
-    chaptersLabel: "Chapitres de la page",
-    chapterHome: "Accueil",
-    chapterAbout: "À propos",
-    chapterPortfolio: "Portfolio",
-    chapterContact: "Contact",
-    caseChapterOverview: "Aperçu",
-    caseChapterOrigin: "Origine",
-    caseChapterDecisions: "Décisions",
-    caseChapterScope: "Périmètre",
-    skillCategoryLanguages: "Langages",
-    skillCategoryTools: "Outils",
-    skillsDisclaimer: "Niveaux auto-évalués",
-    contactHeading: "Contact",
-    contactTitle: "Autres canaux",
-    contactMailLabel: "Vous préférez un e-mail? Écrivez à :",
-    formName: "Nom",
-    formEmail: "E-mail",
-    formMessage: "Message",
-    formButton: "Envoyer le message",
-    formSending: "Envoi...",
-    formSent: "Message envoyé avec succès ! Je vous répondrai bientôt.",
-    formError: "Impossible d'envoyer pour le moment. Réessayez dans un instant.",
-    captchaPrompt: "Validez le hCaptcha ci-dessous pour envoyer votre message :",
-    captchaRequired: "Complétez le hCaptcha pour finaliser l'envoi.",
-    captchaLoadError: "Impossible de charger hCaptcha. Vérifiez votre connexion et réessayez.",
-    captchaCancel: "Annuler",
-    formNamePlaceholder: "Votre nom",
-    formEmailPlaceholder: "Votre adresse e-mail",
-    formMessagePlaceholder: "Votre message",
-    invalidForm: "Veuillez remplir votre nom, un e-mail valide et un message.",
-    missingLink: "Lien non configuré.",
-    missingEmail: "E-mail non configuré.",
-    copiedMessage: "Message copié dans le presse-papiers.",
-    skillAreaLabel: "Domaine",
-    skillLevelLabel: "Niveau",
-    resumeMissing: "CV à venir",
-    dialogClose: "Fermer",
-  },
-  es: {
-    journeyHeading: "Mi trayectoria",
-    labTitle: "Habilidades en práctica",
-    navSkills: "Competencias",
-    labDesign: "Diseño y producto",
-    labImplementation: "Desarrollo",
-    labArchitecture: "Arquitectura de la información",
-    labPrototype: "Prototipado",
-    labAccessibility: "Accesibilidad (WCAG 2.2)",
-    labUsability: "Pruebas de usabilidad",
-    labTesting: "Pruebas A/B",
-    labAI: "LLM e IA aplicada",
-    labAutomation: "Automatización (n8n)",
-    labCritical: "Pensamiento crítico y analítico",
-    labProduct: "Visión de producto",
-    labDetail: "Atención al detalle",
-    labAdapt: "Adaptabilidad",
-    labToolsMore: "Más tecnologías y herramientas",
-    labDemoSelect: "Elegir una demostración",
-    labTech: "Tecnologías",
-    labSoft: "Habilidades personales",
-    labProblem: "Resolución de problemas",
-    labMessage: "Escribe un mensaje para el foro…",
-    labChat: "Editor de mensajes",
-    labPreview: "Vista previa",
-    labEdit: "Editar",
-    labEmpty: "Tu vista previa aparece aquí.",
-    labType: "Contrato de mensaje",
-    labTypeNote: "Ejemplo ilustrativo. TypeScript comprueba los tipos al compilar. Aquí JavaScript valida el dato durante la ejecución.",
-    labInvalid: "Probar dato inválido",
-    labFix: "Aplicar corrección",
-    labValid: "Válido",
-    labExpected: "Se esperaba",
-    labFilter: "Filtrar libros por título",
-    labBook: "Catálogo de libros",
-    labBookNote: "Filtro en JavaScript inspirado en la biblioteca original creada en Python.",
-    labResults: "Resultados",
-    labAccess: "Etiqueta de un campo",
-    labBefore: "Ver antes",
-    labQA: "En la primera versión la pista desaparece al escribir. La corrección mantiene la etiqueta visible.",
-    labDecision: "Conservar el contexto",
-    labConstraint: "Al cambiar entre chat y foro, ¿cómo saber qué comunidad está abierta?",
-    labSolution: "TottemCamp mantiene visible la barra de servidores y marca el canal activo.",
-    labReveal: "Ver decisión",
-    labHide: "Contraer",
-    navHome: "Inicio",
-    navAbout: "Sobre mí",
-    navPortfolio: "Portafolio",
-    navContact: "Contacto",
-    backTop: "Volver arriba",
-    heroStatus: "Disponible para nuevos proyectos",
-    heroRole: "Desarrollador full stack",
-    heroSummary: "Creo interfaces y API con TypeScript. Exploro la automatización y la inteligencia artificial en mis proyectos.",
-    projectSingular: "proyecto",
-    projectPlural: "proyectos",
-    heroPrimary: "Ver mi portafolio",
-    heroSecondary: "Ponerse en contacto",
-    aboutHeading: "Sobre mí",
-    aboutName: "Adriano",
-    aboutSurname: "Barnard",
-    aboutText: "Soy desarrollador de software full stack con énfasis en back-end. Transformo ideas y necesidades en soluciones tecnológicas, desde la planificación y la arquitectura de sistemas hasta el desarrollo de API, interfaces y bases de datos y la integración de servicios.\n\nMe interesan la automatización, la inteligencia artificial, la infraestructura y la seguridad del software. Busco crear aplicaciones eficientes, escalables y fáciles de mantener.\n\nDesarrollo proyectos independientes como TottemCamp, Morse Editor, Morse Chat-Web, Morse Forum y Camp-Auditor, donde aplico mis conocimientos, exploro nuevas tecnologías y afronto distintos retos de desarrollo.",
-    aboutCta: "Descargar mi CV",
-    aboutCard1Title: "Enfoque profesional",
-    aboutCard1A: "Desarrollo full stack",
-    aboutCard1ALabel: "Principal",
-    aboutCard1B: "API e integración de servicios",
-    aboutCard1BLabel: "Back-end",
-    aboutCard1C: "Búsqueda de oportunidades",
-    aboutCard1CLabel: "Objetivo",
-    aboutCard2Title: "Aprendizaje y formación",
-    aboutCard2A: "Front-end, back-end y calidad de software (QA)",
-    aboutCard2ALabel: "Intereses",
-    aboutCard2B: "Desarrollo móvil",
-    aboutCard2BLabel: "Por aprender",
-    aboutCard2C: "React, TypeScript y PostgreSQL",
-    aboutCard2CLabel: "Stack",
-    aboutCard3Title: "Idiomas y formato",
-    aboutCard3A: "Portugués",
-    aboutCard3ALabel: "Nativo",
-    aboutCard3B: "Inglés",
-    aboutCard3BLabel: "En progreso",
-    aboutCard3C: "Remoto / híbrido / presencial",
-    aboutCard3CLabel: "Flexible",
-    portfolioHeading: "Portafolio",
-    portfolioTabProjects: "Proyectos",
-    portfolioTabExperience: "Experiencia",
-    portfolioTabSkills: "Habilidades",
-    company: "Empresa",
-    personal: "Personal",
-    emptyCompanyTitle: "Proyectos de empresa",
-    emptyCompanyText: "Los proyectos para empresas estarán disponibles aquí pronto.",
-    projectVisit: "Demostración",
-    projectCode: "GitHub",
-    projectDetails: "Detalles del proyecto",
-    projectNoImage: "Captura pronto",
-    backAllProjects: "Todos los proyectos",
-    previousProject: "Proyecto anterior",
-    authentication: "Autenticación",
-    nextProject: "Siguiente proyecto",
-    zoomImage: "Ampliar captura",
-    zoomOriginal: "Tamaño original",
-    zoomTitle: "Imagen ampliada",
-    caseRoleLabel: "Rol",
-    casePlatformLabel: "Plataforma",
-    caseStatusLabel: "Estado",
-    caseStackLabel: "Stack",
-    caseProblemLabel: "Problema",
-    caseDecisionLabel: "Decisión",
-    caseDeliveryLabel: "Entrega",
-    caseWhyLabel: "Por qué",
-    caseOriginHeading: "Origen y problema",
-    caseFlowHeading: "Arquitectura y flujo",
-    caseDecisionsHeading: "Decisiones de diseño y producto",
-    caseScopeHeading: "Alcance actual y próximos pasos",
-    caseImplementedTitle: "Lo que ya está estructurado",
-    caseNextTitle: "Siguiente etapa",
-    footerRole: "Front-end & UI",
-    viewList: "Lista",
-    viewCard: "Tarjetas",
-    chaptersLabel: "Capítulos de la página",
-    chapterHome: "Inicio",
-    chapterAbout: "Sobre mí",
-    chapterPortfolio: "Portafolio",
-    chapterContact: "Contacto",
-    caseChapterOverview: "Resumen",
-    caseChapterOrigin: "Origen",
-    caseChapterDecisions: "Decisiones",
-    caseChapterScope: "Alcance",
-    skillCategoryLanguages: "Lenguajes",
-    skillCategoryTools: "Herramientas",
-    skillsDisclaimer: "Niveles autoevaluados",
-    contactHeading: "Contacto",
-    contactTitle: "Otros canales",
-    contactMailLabel: "Prefieres correo? Contáctame en:",
-    formName: "Nombre",
-    formEmail: "Correo electrónico",
-    formMessage: "Mensaje",
-    formButton: "Enviar mensaje",
-    formSending: "Enviando...",
-    formSent: "¡Mensaje enviado con éxito! Pronto te responderé.",
-    formError: "No se pudo enviar ahora. Inténtalo de nuevo en un momento.",
-    captchaPrompt: "Confirma en hCaptcha abajo para enviar tu mensaje:",
-    captchaRequired: "Completa el hCaptcha para finalizar el envío.",
-    captchaLoadError: "No se pudo cargar hCaptcha. Revisa tu conexión e inténtalo de nuevo.",
-    captchaCancel: "Cancelar",
-    formNamePlaceholder: "Tu nombre",
-    formEmailPlaceholder: "Tu dirección de correo",
-    formMessagePlaceholder: "Tu mensaje",
-    invalidForm: "Complete su nombre, un correo válido y un mensaje.",
-    missingLink: "Enlace no configurado.",
-    missingEmail: "Correo no configurado.",
-    copiedMessage: "Mensaje copiado al portapapeles.",
-    skillAreaLabel: "Área",
-    skillLevelLabel: "Nivel",
-    resumeMissing: "CV próximamente",
-    dialogClose: "Cerrar",
+    footerTagline: "Engenharia Front-end, Design Systems e Full Stack TypeScript.",
   },
   en: {
+    skipToContent: "Skip to main content",
     journeyHeading: "My journey",
-    labTitle: "Skills in practice",
     navSkills: "Skills",
-    labDesign: "Design and product",
-    labImplementation: "Development",
-    labArchitecture: "Information architecture",
-    labPrototype: "Prototyping",
+    labDesign: "Design & UI Engineering",
+    labImplementation: "Front-end & Languages",
+    labArchitecture: "UI Architecture",
+    labPrototype: "Design Systems & Tokens",
     labAccessibility: "Accessibility (WCAG 2.2)",
-    labUsability: "Usability testing",
-    labTesting: "A/B testing",
-    labAI: "LLMs & applied AI",
-    labAutomation: "Automation (n8n)",
-    labCritical: "Critical and analytical thinking",
-    labProduct: "Product thinking",
-    labDetail: "Attention to detail",
-    labAdapt: "Adaptability",
-    labToolsMore: "More technologies and tools",
-    labDemoSelect: "Choose a demo",
-    labTech: "Technologies",
-    labSoft: "Soft skills",
-    labProblem: "Problem solving",
-    labMessage: "Write a message for the forum…",
-    labChat: "Message composer",
-    labPreview: "Preview",
-    labEdit: "Edit",
-    labEmpty: "Your preview appears here.",
-    labType: "Message contract",
-    labTypeNote: "Illustrative example. TypeScript checks types at compile time. Here JavaScript validates incoming data at runtime.",
-    labInvalid: "Try invalid data",
-    labFix: "Apply fix",
-    labValid: "Valid",
-    labExpected: "Expected",
-    labFilter: "Filter books by title",
-    labBook: "Book catalog",
-    labBookNote: "A JavaScript filter inspired by the original Python book catalog.",
-    labResults: "Results",
-    labAccess: "Field label",
-    labBefore: "Show before",
-    labQA: "In the first version the hint disappears as you type. The fix keeps a visible label.",
-    labDecision: "Keep the context",
-    labConstraint: "When switching between chat and forum, how do you know which community is open?",
-    labSolution: "TottemCamp keeps the server rail visible and the active channel marked.",
-    labReveal: "Reveal decision",
-    labHide: "Collapse",
+    labUsability: "Rich-Text Editors",
+    labTesting: "Testing & Quality",
+    labAI: "LLMs & Automation",
     navHome: "Home",
     navAbout: "About",
     navPortfolio: "Portfolio",
     navContact: "Contact",
     backTop: "Back to top",
-    heroStatus: "Available for new projects",
-    heroRole: "Full-stack developer",
-    heroSummary: "I build interfaces and APIs in TypeScript and explore automation and AI in my projects.",
+    heroStatus: "Available for Front-end & Full-Stack roles",
+    heroRole: "Front-end & UI Developer",
+    heroSummary:
+      "I build web applications focused on software architecture, intuitive interfaces, and performance, turning ideas into functional, modern, and scalable digital solutions.",
     projectSingular: "project",
     projectPlural: "projects",
+    projectsOwnershipNote: "100% solo built · Front-end & Back-end",
     heroPrimary: "See my portfolio",
     heroSecondary: "Get in touch",
     aboutHeading: "About me",
-    aboutName: "Adriano",
-    aboutSurname: "Barnard",
-    aboutText: "I’m a full-stack software developer with a focus on back-end development. I turn ideas and requirements into working software, from planning and system architecture to building APIs, interfaces and databases and integrating services.\n\nI’m interested in automation, artificial intelligence, infrastructure and software security. I aim to build applications that run efficiently, scale and stay easy to maintain.\n\nI develop independent projects including TottemCamp, Morse Editor, Morse Chat-Web, Morse Forum and Camp-Auditor. They give me a place to apply what I know, explore new technologies and tackle different development challenges.",
+    aboutText:
+      "I’m a Full-Stack Developer with degrees in Computer Science and Business Administration, focused on UI Engineering and Software Architecture.\n\nIn Business Administration, my focus was on problem-solving, process optimization, and improving the customer experience. I apply this foundation to software engineering, balancing user needs with business goals.\n\nAcross my self-authored projects, I own the entire development lifecycle — from planning, software architecture, and interface design through Front-end, Back-end, and infrastructure implementation.\n\nAmong my flagship projects are TottemCamp, a community communication and management platform, and the Morse Chat-Web and MorseJs_Forum rich-text editing libraries.",
     aboutCta: "Download my resume",
-    aboutCard1Title: "Professional focus",
-    aboutCard1A: "Full-stack development",
-    aboutCard1ALabel: "Main",
-    aboutCard1B: "APIs and service integration",
-    aboutCard1BLabel: "Back-end",
-    aboutCard1C: "Looking for opportunities in the field",
-    aboutCard1CLabel: "Goal",
-    aboutCard2Title: "Learning and background",
-    aboutCard2A: "Front-end, back-end and software quality (QA)",
-    aboutCard2ALabel: "Interests",
-    aboutCard2B: "Mobile development",
-    aboutCard2BLabel: "Up next",
-    aboutCard2C: "React, TypeScript and PostgreSQL",
-    aboutCard2CLabel: "Stack",
-    aboutCard3Title: "Languages and format",
+    aboutCard1Title: "Front-end Focus",
+    aboutCard1A: "React, TypeScript & CSS",
+    aboutCard1ALabel: "Interface",
+    aboutCard1B: "Rich-text editors & UI",
+    aboutCard1BLabel: "Libraries",
+    aboutCard1C: "WCAG 2.2 & responsiveness",
+    aboutCard1CLabel: "Quality",
+    aboutCard2Title: "Full-Stack Foundation",
+    aboutCard2A: "FastAPI, Node.js & REST",
+    aboutCard2ALabel: "Back-end",
+    aboutCard2B: "PostgreSQL & Supabase RLS",
+    aboutCard2BLabel: "Data",
+    aboutCard2C: "Vitest, Playwright & unittest",
+    aboutCard2CLabel: "Testing",
+    aboutCard3Title: "Languages & Availability",
     aboutCard3A: "Portuguese",
     aboutCard3ALabel: "Native",
     aboutCard3B: "English",
-    aboutCard3BLabel: "Learning",
-    aboutCard3C: "Remote / hybrid / on-site",
-    aboutCard3CLabel: "Flexible",
+    aboutCard3BLabel: "Technical reading",
+    aboutCard3C: "Remote / hybrid",
+    aboutCard3CLabel: "Work mode",
     portfolioHeading: "Portfolio",
     portfolioTabProjects: "Projects",
     portfolioTabExperience: "Experience",
-    portfolioTabSkills: "Skills",
-    company: "Company",
-    personal: "Personal",
-    emptyCompanyTitle: "Company projects",
-    emptyCompanyText: "Company projects will appear here soon.",
     projectVisit: "Live demo",
     projectCode: "GitHub",
-    projectDetails: "Project details",
-    projectNoImage: "Screenshot coming soon",
+    projectPrivate: "Private",
+    projectDetails: "Case study",
     backAllProjects: "All projects",
     previousProject: "Previous project",
     authentication: "Authentication",
     nextProject: "Next project",
-    zoomImage: "Zoom screenshot",
-    zoomOriginal: "Original size",
-    zoomTitle: "Zoomed screenshot",
+    zoomImage: "Expand preview",
+    zoomOriginal: "Expand",
+    zoomFit: "Fit",
+    zoomTitle: "Expanded preview",
     caseRoleLabel: "Role",
     casePlatformLabel: "Platform",
     caseStatusLabel: "Status",
@@ -675,13 +321,23 @@ export const TRANSLATIONS = {
     caseDecisionLabel: "Decision",
     caseDeliveryLabel: "Delivery",
     caseWhyLabel: "Why",
-    caseOriginHeading: "Origin and problem",
+    caseOriginHeading: "Origin & problem",
     caseFlowHeading: "Architecture & flow",
-    caseDecisionsHeading: "Design & product decisions",
-    caseScopeHeading: "Current scope & next phase",
-    caseImplementedTitle: "What is already structured",
+    caseServerCategoriesHeading: "Server categories & exclusive applications",
+    caseSafetyPillarsHeading: "Minor protection, 18+ streams & 2FA Admin",
+    caseGalleryHeading: "Actual system screens (01 to 09)",
+    caseGalleryHint: "Click any screen to enlarge and step through all 9 captures.",
+    caseJumpScreens: "Jump to all 9 system screens ↓",
+    previousScreen: "Previous screen",
+    nextScreen: "Next screen",
+    caseChapterScreens: "Screens",
+    caseDecisionsHeading: "Engineering & UI decisions",
+    caseScopeHeading: "Current scope & next steps",
+    caseImplementedTitle: "Already implemented",
     caseNextTitle: "Next step",
-    footerRole: "Front-end & UI",
+    caseMetaAria: "Project metadata",
+    caseSummaryAria: "Project summary",
+    caseNavAria: "Project navigation",
     viewList: "List",
     viewCard: "Cards",
     chaptersLabel: "Page chapters",
@@ -694,11 +350,10 @@ export const TRANSLATIONS = {
     caseChapterDecisions: "Decisions",
     caseChapterScope: "Scope",
     skillCategoryLanguages: "Languages",
-    skillCategoryTools: "Tools",
-    skillsDisclaimer: "Self-assessed levels",
+    skillCategoryTools: "Tools & Infra",
     contactHeading: "Contact",
-    contactTitle: "Other channels",
-    contactMailLabel: "Prefer email? Reach me directly at:",
+    contactTitle: "Direct channels",
+    contactDirectNote: "I respond quickly through the form or via LinkedIn and GitHub.",
     formName: "Name",
     formEmail: "E-mail",
     formMessage: "Message",
@@ -706,554 +361,1525 @@ export const TRANSLATIONS = {
     formSending: "Sending...",
     formSent: "Message sent successfully! I will get back to you soon.",
     formError: "Could not send right now. Please try again in a moment.",
-    captchaPrompt: "Complete the hCaptcha below to send your message:",
     captchaRequired: "Please complete the hCaptcha verification to send.",
     captchaLoadError: "Could not load hCaptcha. Check your connection and try again.",
-    captchaCancel: "Cancel",
     formNamePlaceholder: "Your name",
     formEmailPlaceholder: "Your e-mail address",
-    formMessagePlaceholder: "Your message",
+    formMessagePlaceholder: "Tell me about the role, project, or engineering challenge…",
     invalidForm: "Fill in your name, a valid e-mail and a message.",
-    missingLink: "Add your real profile links in app.js to activate this button.",
-    missingEmail: "Add your real e-mail in app.js to prepare mail sending.",
-    copiedMessage: "Message copied. Paste it into your preferred e-mail app.",
-    skillAreaLabel: "Area",
-    skillLevelLabel: "Level",
-    resumeMissing: "Résumé coming soon",
+    missingLink: "Profile link not configured yet.",
+    missingEmail: "Please use the contact form or LinkedIn to reach out.",
+    copiedMessage: "Message copied to clipboard.",
     dialogClose: "Close",
+    footerTagline: "Front-end Engineering, Design Systems & Full-Stack TypeScript.",
   },
 } as const;
 
 export type TranslationKey = keyof typeof TRANSLATIONS.pt;
 
-const featuredCase: ProjectCase = {
-  slug: "tottemcamp",
-  indexLabel: "02",
-  title: { pt: "TottemCamp", en: "TottemCamp" },
-  subtitle: { pt: "Plataforma de comunidades", en: "Community platform" },
-  qualifier: {
-    pt: "Projeto autoral · plataforma em desenvolvimento",
-    en: "Personal project · platform in progress",
-  },
-  description: {
-    pt: "Plataforma para comunidades organizarem conversas e preservarem o histórico das discussões.",
-    en: "A platform for communities to organize conversations and preserve the history of their discussions.",
-  },
-  highlightValue: "04",
-  highlightText: {
-    pt: "Espaços integrados na mesma interface: servidores, fóruns, chat em tempo real e perfis de membros.",
-    en: "Integrated spaces inside one interface: servers, forums, real-time chat, and member profiles.",
-  },
-  problemLine: {
-    pt: "Unificar conversas rápidas e discussões em fórum sem sobrecarregar a navegação entre comunidades.",
-    en: "Unify fast chat and structured forum threads without cluttering navigation across communities.",
-  },
-  role: { pt: "Desenvolvimento full stack", en: "Full-stack development" },
-  platform: { pt: "Web App (React + TypeScript)", en: "Web App (React + TypeScript)" },
-  statusKind: "partial",
-  statusLabel: { pt: "Em desenvolvimento", en: "In progress" },
-  tags: ["React", "TypeScript", "FastAPI", "PostgreSQL"],
-  focusPills: ["ARQUITETURA DE UI", "NAVEGAÇÃO", "FÓRUNS & CHAT", "DESIGN SYSTEM"],
-  projectColor: "#7A52FF",
-  image: null,
-  live: "",
-  repo: "",
-  spine: {
-    problem: {
-      pt: "Comunidades que misturam chat instantâneo e tópicos longos costumam perder contexto quando o usuário alterna entre servidores.",
-      en: "Communities mixing instant chat and long-form topics often lose context when switching between servers.",
+export const PROJECTS: ProjectCase[] = [
+  {
+    slug: "tottemcamp",
+    category: "frontend",
+    indexLabel: "01",
+    title: { pt: "TottemCamp", en: "TottemCamp" },
+    subtitle: {
+      pt: "Plataforma modular para comunidades, jogos, escolas e equipes",
+      en: "Modular platform for communities, gaming, education & teams",
     },
-    decision: {
-      pt: "Estruturar colunas claras separando a lista de comunidades, o fluxo de canais/fóruns e a área de leitura ativa.",
-      en: "Structure clear columns separating the server rail, channel/forum navigation, and the active reading area.",
+    qualifier: {
+      pt: "Projeto principal · 4 categorias de servidor · proteção +18 e RBAC global",
+      en: "Flagship project · 4 server categories · 18+ safety & global RBAC",
     },
-    delivery: {
-      pt: "Protótipo funcional de telas, hierarquia visual roxa de alto contraste e componentes reutilizáveis em React e TypeScript.",
-      en: "Functional UI layouts, high-contrast purple visual hierarchy, and reusable React + TypeScript components.",
+    description: {
+      pt: "Plataforma de comunicação e gestão de comunidades projetada para públicos gamer e profissional, com 4 categorias dedicadas de servidores, personalização e acessibilidade ao vivo, proteção ativa para menores/+18 e painel administrativo global com RBAC e 2FA.",
+      en: "Community communication and management platform built for both gaming and professional teams, featuring 4 dedicated server categories, live UI personalization and accessibility, active minor/18+ protection, and a global RBAC + 2FA admin panel.",
     },
-  },
-  origin: {
-    pt: "O TottemCamp nasceu da vontade de explorar como uma plataforma de comunidades pode equilibrar conversas rápidas em tempo real com fóruns organizados por assunto, mantendo a leitura limpa mesmo quando o servidor cresce.",
-    en: "TottemCamp started from exploring how a community platform can balance fast real-time conversations with topic-organized forums while keeping reading clean as a server grows.",
-  },
-  flowSteps: [
-    { step: "01", title: { pt: "Servidores", en: "Servers" }, detail: { pt: "Comunidades isoladas com identidade e cargos próprios.", en: "Isolated communities with dedicated identity and roles." } },
-    { step: "02", title: { pt: "Canais & Fóruns", en: "Channels & Forums" }, detail: { pt: "Separação clara entre chat em tempo real e tópicos longos.", en: "Clear separation between real-time chat and long threads." } },
-    { step: "03", title: { pt: "Threads & Perfis", en: "Threads & Profiles" }, detail: { pt: "Contexto preservado sem perder o ponto de leitura.", en: "Preserved reading context without losing where you were." } },
-  ],
-  decisions: [
-    {
-      status: "implemented",
-      statusLabel: { pt: "Definido na UI", en: "Defined in UI" },
-      title: {
-        pt: "Navegação preservada entre servidores e canais",
-        en: "Preserved navigation across servers and channels",
+    cardSummary: {
+      pt: "Comunidades, jogos, ensino e empresas com ferramentas por categoria, proteção +18 e painel global 2FA.",
+      en: "Communities, gaming, education, and work servers with category-scoped tools, 18+ safety, and 2FA admin.",
+    },
+    highlightValue: "04",
+    highlightText: {
+      pt: "Categorias dedicadas de servidor (Comunidades, Jogos & RPG, Escolar e Trabalho), exibindo apenas aplicações e camadas de segurança próprias para cada público.",
+      en: "Dedicated server categories (Communities, Gaming & RPG, Education, and Work), surfacing only the tools and safeguards tailored to each audience.",
+    },
+    problemLine: {
+      pt: "Atender públicos gamer e corporativo no mesmo ecossistema sem poluir a interface, sem expor menores e sem abrir mão de governança.",
+      en: "Serve gaming and corporate audiences in one platform without UI clutter, underage exposure, or weak governance.",
+    },
+    role: { pt: "100% Autoral · Front-end & Back-end", en: "100% Solo Built · Front-end & Back-end" },
+    platform: {
+      pt: "Web App (React + TypeScript + FastAPI + PostgreSQL)",
+      en: "Web App (React + TypeScript + FastAPI + PostgreSQL)",
+    },
+    statusKind: "partial",
+    statusLabel: { pt: "Em desenvolvimento", en: "In progress" },
+    tags: ["React", "TypeScript", "FastAPI", "PostgreSQL"],
+    projectColor: "#7A52FF",
+    image: "assets/tottemcamp/01-servidor.jpg",
+    live: "",
+    repo: "",
+    isPrivateRepo: true,
+    serverCategories: [
+      {
+        id: "communities",
+        title: { pt: "Comunidades", en: "Communities" },
+        audience: { pt: "Público geral", en: "General audience" },
+        summary: {
+          pt: "Atinge o público geral com configurações básicas de convivência, canais de chat e voz, fóruns, regras, cargos e moderação direta.",
+          en: "Reaches general audiences with core community settings, chat and voice channels, forums, rules, roles, and direct moderation.",
+        },
       },
+      {
+        id: "games",
+        title: { pt: "Jogos", en: "Gaming" },
+        audience: { pt: "Comunidades gamer & mesas de RPG", en: "Gaming groups & tabletop RPGs" },
+        summary: {
+          pt: "Voltada a comunidades de jogos específicos e mesas de RPG, mantendo organização, extensões exclusivas para jogabilidade, aplicações para mapa, sistemas de dados e recursos dedicados.",
+          en: "Designed for game-specific communities and tabletop RPG groups with structured organization, exclusive gameplay extensions, map tools, dice systems, and campaign features.",
+        },
+      },
+      {
+        id: "education",
+        title: { pt: "Escolar", en: "Education" },
+        audience: { pt: "Alunos, professores & universitários", en: "Students, teachers & university groups" },
+        summary: {
+          pt: "Focada em alunos e professores para dar aulas online e passar conteúdos de atividades, além de recursos para universitários desenvolverem projetos com mais facilidade.",
+          en: "Focused on teachers and students for online classes and assignments, plus tools helping university students build projects smoothly.",
+        },
+        security: {
+          pt: "Camada extra de segurança para proteção de alunos e menores.",
+          en: "Extra security layer dedicated to protecting students and minors.",
+        },
+      },
+      {
+        id: "work",
+        title: { pt: "Trabalho", en: "Work" },
+        audience: { pt: "Equipes e empresas (tecnologia ou comercial)", en: "Tech & commercial teams/companies" },
+        summary: {
+          pt: "Voltada a equipes e empresas de tecnologia ou área comercial, com aplicações exclusivas que auxiliam na organização, divulgação e melhoria de resposta com a equipe e clientes.",
+          en: "Built for technology and commercial teams with dedicated apps that streamline organization, outreach, and faster team-to-client response times.",
+        },
+      },
+    ],
+    safetyPillars: [
+      {
+        title: {
+          pt: "Maioridade +18, Análise Facial e Proteção em Câmera/Tela",
+          en: "18+ Verification, Facial Estimation & Live Camera/Screen Safety",
+        },
+        badge: { pt: "Privacidade & Proteção Ativa", en: "Privacy & Active Safety" },
+        points: {
+          pt: [
+            "Solicitação de maioridade com análise facial para identificar a idade do usuário, proibindo que menores de 18 anos acessem conteúdos impróprios e mantendo maior segurança para menores.",
+            "Restrição automática de acesso a links, vídeos e imagens em canais e conteúdos protegidos (incluindo ocultação em spoiler).",
+            "Sistema automático que detecta conteúdo sensível, violento e +18 em transmissões de câmera e compartilhamento de tela.",
+            "Ao detectar qualquer conteúdo impróprio na transmissão, o sistema borra a imagem e analisa continuamente para saber se não está burlando as regras do TottemCamp, liberando novamente só após detectar que não existem mais riscos.",
+            "Privacidade por padrão: ao fazer a verificação facial, nenhum dado ou imagem da pessoa é armazenado — apenas a idade estimada e a validação de autorização para comparativos de dados.",
+          ],
+          en: [
+            "18+ age gating with facial estimation to block underage users from restricted content and maintain higher safety for minors.",
+            "Automatic access restriction for links, videos, and images in protected channels (including optional spoiler masking).",
+            "Automated detection of sensitive, violent, and 18+ content across live camera streams and screen sharing.",
+            "Whenever improper content is detected on stream, the system blurs the feed, checks for rule-bypass attempts, and only unblurs once risk clears.",
+            "Privacy by default: facial verification stores zero photos or personal biometrics — only estimated age and consent validation for data comparison.",
+          ],
+        },
+      },
+      {
+        title: {
+          pt: "Painel Administrativo Global, Cargos da Equipe e 2FA",
+          en: "Global Admin Console, Team Roles & Mandatory 2FA",
+        },
+        badge: { pt: "RBAC & 2FA Obrigatório", en: "RBAC & Mandatory 2FA" },
+        points: {
+          pt: [
+            "Acesso restrito exclusivamente à equipe interna do TottemCamp, com autorização liberada individualmente por usuário.",
+            "Exigência de Autenticação de Dois Fatores (2FA) para visualizar a maioria dos dados administrativos e operacionais.",
+            "Exigência obrigatória de 2FA antes de executar qualquer alteração importante na plataforma.",
+            "Restrições granulares de autorização conforme o cargo da equipe: OWNER, GLOBAL_ADMIN, DEVELOPER, GLOBAL_MODERATOR, FINANCE, Fiscal/Contábil, SUPPORT e QA-Tester.",
+          ],
+          en: [
+            "Internal console accessible exclusively to TottemCamp staff with per-user access authorization.",
+            "Mandatory Two-Factor Authentication (2FA) required to inspect most sensitive operational and financial telemetry.",
+            "2FA strictly required before committing any critical configuration or permission change.",
+            "Role-based permission restrictions scoped per staff tier: OWNER, GLOBAL_ADMIN, DEVELOPER, GLOBAL_MODERATOR, FINANCE, Fiscal/Accounting, SUPPORT, and QA-Tester.",
+          ],
+        },
+      },
+    ],
+    gallery: [
+      {
+        src: "assets/tottemcamp/01-servidor.jpg",
+        area: { pt: "01 · Servidor", en: "01 · Server" },
+        title: { pt: "Painel de servidor", en: "Server panel" },
+        caption: {
+          pt: "Interface principal do servidor (Tribo) com barra fixa de servidores, Portal da Tribo, Regras, Cargos, canais de chat e voz, compositor rich-text e prévia de mídia com spoiler.",
+          en: "Main server (Tribe) workspace featuring server rail, Tribe Portal, Rules, Roles, chat/voice channels, rich-text composer, and spoiler-protected media.",
+        },
+      },
+      {
+        src: "assets/tottemcamp/02-personalizacao.jpg",
+        area: { pt: "02 · Personalização", en: "02 · Personalization" },
+        title: { pt: "Configurações do usuário · Personalização", en: "User settings · Personalization" },
+        caption: {
+          pt: "Painel de personalização com escolha de layout das colunas (Painéis separados, Centro em destaque, Contínuo compacto), temas da interface, Temas Plus e ícones do aplicativo.",
+          en: "Personalization panel with column layout modes (Separated panels, Focused center, Compact continuous), UI color themes, Plus themes, and app icon selection.",
+        },
+      },
+      {
+        src: "assets/tottemcamp/03-acessibilidade.jpg",
+        area: { pt: "03 · Acessibilidade", en: "03 · Accessibility" },
+        title: { pt: "Configurações do usuário · Acessibilidade", en: "User settings · Accessibility" },
+        caption: {
+          pt: "Prévia ao vivo do chat ajustando tamanho do texto (12px–24px), espaçamento entre mensagens (4px–28px), sublinhado de links, estilo dos nicks, avatares e contraste.",
+          en: "Live chat preview tuning text size (12px–24px), message spacing (4px–28px), link underlines, nickname styles, profile pictures, and contrast.",
+        },
+      },
+      {
+        src: "assets/tottemcamp/04-seguranca-servidor.png",
+        area: { pt: "04 · Segurança", en: "04 · Security" },
+        title: { pt: "Configurações do servidor · Segurança", en: "Server settings · Security" },
+        caption: {
+          pt: "Painel de segurança do servidor com nível de verificação, exigência de 2FA para moderação, filtro de conteúdo explícito em mídias, antispam, bloqueio de convites/menções em massa e palavras bloqueadas.",
+          en: "Server security controls including verification levels, mandatory 2FA for moderation actions, explicit media filtering, antispam, invite/mass-mention guards, and blocked words.",
+        },
+      },
+      {
+        src: "assets/tottemcamp/05-login.jpg",
+        area: { pt: "05 · Login", en: "05 · Sign-in" },
+        title: { pt: "Tela de login (ainda em melhoria)", en: "Login screen (UI refinement in progress)" },
+        caption: {
+          pt: "Tela de entrada dividida com identidade visual do TottemCamp, botão Continuar com Google, campos de e-mail e senha, opção Continuar conectado e status de disponibilidade do servidor.",
+          en: "Split authentication screen featuring TottemCamp branding, Google OAuth, email/password fields, persistent login option, and live server status indicator.",
+        },
+      },
+      {
+        src: "assets/tottemcamp/06-restricao-canal.png",
+        area: { pt: "06 · Canais", en: "06 · Channels" },
+        title: { pt: "Configurações de canal · Proteção e restrição de conteúdos", en: "Channel settings · Protection & content restriction" },
+        caption: {
+          pt: "Configuração por canal com modo lento e níveis de visibilidade: Padrão, Canal com restrição de idade (+18 com verificação facial aprovada) e Restrição de idade + spoiler em imagens, vídeos e links.",
+          en: "Per-channel slow mode and content visibility options: Default, Age-restricted (18+ verified), and Age-restricted with automatic spoilers on images, videos, and links.",
+        },
+      },
+      {
+        src: "assets/tottemcamp/07-verificacao-idade.png",
+        area: { pt: "07 · Maioridade +18", en: "07 · 18+ Safety" },
+        title: { pt: "Maioridade, análise facial e desfoque automático em câmera/tela", en: "Age gating, facial check & auto-blur stream protection" },
+        caption: {
+          pt: "Bloqueia menores de 18 anos de acessar links, vídeos e imagens restritas. A verificação facial não armazena nenhum dado ou imagem da pessoa — apenas idade estimada e autorização para comparativos de dados. Câmeras e telas com conteúdo sensível, violento ou +18 são borradas automaticamente e analisadas contra burla antes de liberar.",
+          en: "Prevents minors from accessing restricted links, videos, and images. Facial verification stores zero user images or raw biometric data — only estimated age and consent validation for data comparison. Cameras and screen shares showing sensitive, violent, or 18+ content are auto-blurred and checked for bypass attempts until safe.",
+        },
+      },
+      {
+        src: "assets/tottemcamp/08-admin-seguranca-economica.jpg",
+        area: { pt: "08 · Admin Global", en: "08 · Global Admin" },
+        title: { pt: "Painel administrativo do TottemCamp · Controle de equipe e 2FA", en: "TottemCamp admin console · Staff access & 2FA" },
+        caption: {
+          pt: "Console administrativo acessado apenas pela equipe com autorização liberada por usuário, exigindo Autenticação de Dois Fatores (2FA) para a maioria dos dados, feature flags OpenFeature e qualquer alteração importante.",
+          en: "Team-only global admin console with per-user authorization, enforcing Two-Factor Authentication (2FA) for sensitive views, OpenFeature flags, and any critical changes.",
+        },
+      },
+      {
+        src: "assets/tottemcamp/09-admin-equipe-permissoes.jpg",
+        area: { pt: "09 · Cargos", en: "09 · Roles" },
+        title: { pt: "Restrições de autorização por cargo da equipe", en: "Role-based staff authorization restrictions" },
+        caption: {
+          pt: "Matriz de permissões restringindo o que cada cargo da equipe pode acessar e alterar (OWNER, GLOBAL_ADMIN, DEVELOPER, GLOBAL_MODERATOR, FINANCE, Fiscal/Contábil, SUPPORT e QA-Tester).",
+          en: "Permission matrix restricting what each team role can view or mutate (OWNER, GLOBAL_ADMIN, DEVELOPER, GLOBAL_MODERATOR, FINANCE, Fiscal/Accounting, SUPPORT, and QA-Tester).",
+        },
+      },
+    ],
+    spine: {
       problem: {
-        pt: "Trocar de comunidade ou abrir uma thread não pode fazer o usuário perder onde estava no servidor.",
-        en: "Switching communities or opening a thread should not make the user lose track of their server context.",
+        pt: "Plataformas generalistas tratam servidores gamer, mesas de RPG, turmas escolares e equipes de trabalho com a mesma interface genérica e proteção superficial para menores.",
+        en: "Generalist platforms force gaming groups, tabletop RPGs, school classrooms, and work teams into the same generic UI with weak minor protection.",
       },
       decision: {
-        pt: "Manter a barra lateral de servidores e o canal ativo sempre visíveis com indicação clara do contexto selecionado.",
-        en: "Keep the server rail and active channel persistently visible with clear active-state indicators.",
+        pt: "Segmentar o TottemCamp por 4 categorias de servidor com ferramentas exclusivas por público, acoplar verificação facial de maioridade sem retenção de imagens, moderação com desfoque em streams e painel global RBAC + 2FA.",
+        en: "Segment TottemCamp into 4 audience-specific server categories, enforce zero-storage facial age estimation and auto-blur stream moderation, and govern operations through a global RBAC + 2FA admin panel.",
       },
-      why: {
-        pt: "Reduz cliques repetidos de ida e volta e torna a troca entre fóruns e chat previsível.",
-        en: "Reduces back-and-forth clicks and makes switching between forums and chat predictable.",
+      delivery: {
+        pt: "Workspace 3 colunas customizável, acessibilidade com prévia ao vivo, proteções automáticas por canal/servidor, editores Morse dedicados e console administrativo global auditável.",
+        en: "Customizable 3-column workspace, live-preview accessibility, server/channel safety guards, standalone Morse editors, and an auditable global admin console.",
       },
     },
-    {
-      status: "partial",
-      statusLabel: { pt: "Em evolução", en: "In progress" },
-      title: {
-        pt: "Separação visual entre chat e fórum",
-        en: "Visual separation between chat and forum",
+    origin: {
+      pt: "O TottemCamp foi criado pensando em alcançar tanto o público gamer quanto o público profissional dentro de uma mesma arquitetura modular (100% autoral no Front-end e Back-end).\n\nAo criar um servidor, o usuário escolhe entre categorias dedicadas — cada tipo libera apenas características, aplicações e camadas de segurança exclusivas para atender seu público específico, evitando poluição visual e mantendo proteção reforçada onde existem menores.",
+      en: "TottemCamp was built to serve both gaming communities and professional teams within a single modular architecture (100% solo-engineered across Front-end and Back-end).\n\nWhen creating a server, users choose from dedicated categories — each type surfaces only the exclusive apps, workflows, and security safeguards designed for its specific audience.",
+    },
+    flowSteps: [
+      {
+        step: "01",
+        title: { pt: "Categorias & UI Adaptativa", en: "Categories & Adaptive UI" },
+        detail: {
+          pt: "Cada servidor herda recursos exclusivos da categoria (RPG, aulas, equipes ou geral), enquanto o usuário personaliza layout, tema, ícones e acessibilidade em tempo real.",
+          en: "Each server unlocks category-specific apps (RPG, classes, work teams, or general), while users tune column layouts, themes, icons, and accessibility live.",
+        },
       },
+      {
+        step: "02",
+        title: { pt: "Proteção Infantil, +18 & Streams", en: "Minor Safety, +18 & Streams" },
+        detail: {
+          pt: "Canais sensíveis bloqueiam menores via estimativa facial sem salvar imagem/biometria, ocultam mídias e borram automaticamente câmera ou tela compartilhada se detectarem risco até nova validação.",
+          en: "Sensitive channels gate minors via zero-storage facial estimation, mask media as spoilers, and auto-blur camera or screen shares on risk detection until cleared.",
+        },
+      },
+      {
+        step: "03",
+        title: { pt: "Console Global RBAC + 2FA", en: "Global RBAC + 2FA Console" },
+        detail: {
+          pt: "Painel interno restrito por usuário e cargo (OWNER a QA-Tester), com 2FA obrigatório para acessar dados sensíveis, gerenciar feature flags OpenFeature e executar mudanças críticas.",
+          en: "Internal console gated by user and role (OWNER through QA-Tester), enforcing 2FA for sensitive telemetry, OpenFeature flags, and critical actions.",
+        },
+      },
+    ],
+    decisions: [
+      {
+        status: "implemented",
+        statusLabel: { pt: "Implementado", en: "Implemented" },
+        title: {
+          pt: "Arquitetura orientada a 4 categorias de servidor sem poluição visual",
+          en: "Four-category server architecture without cross-audience clutter",
+        },
+        problem: {
+          pt: "Comunidades de jogos, salas de aula e empresas precisam de ferramentas opostas (dados/mapas de RPG, atividades escolares com proteção reforçada, filas de trabalho).",
+          en: "Gaming servers, classrooms, and businesses need fundamentally different tools (RPG dice/maps, student assignments with extra protection, team ops).",
+        },
+        decision: {
+          pt: "Tipar cada servidor por categoria (Comunidades, Jogos, Escolar, Trabalho) para carregar exclusivamente extensões, UI e regras de segurança compatíveis.",
+          en: "Type each server by category (Communities, Gaming, Education, Work) to load only matching extensions, UI modules, and security rules.",
+        },
+        why: {
+          pt: "Mantém a interface enxuta para cada público e aplica camada extra de proteção automática em servidores escolares com menores.",
+          en: "Keeps UI focused for every audience while automatically enforcing extra safeguards in school servers with minors.",
+        },
+      },
+      {
+        status: "implemented",
+        statusLabel: { pt: "Implementado", en: "Implemented" },
+        title: {
+          pt: "Verificação de maioridade +18 sem retenção facial e desfoque automático em transmissões",
+          en: "Zero-retention 18+ facial verification and auto-blur stream moderation",
+        },
+        problem: {
+          pt: "Autodeclaração simples não protege menores, mas armazenar fotos ou biometria facial gera alto risco de privacidade; já câmeras e telas podem exibir conteúdo impróprio em tempo real.",
+          en: "Checkbox age gates fail to protect minors while storing photos creates privacy liability; meanwhile live cameras and screenshares can expose harmful content in real time.",
+        },
+        decision: {
+          pt: "Descartar toda captura após estimar a idade (guardando apenas resultado/idade estimada e autorização) e aplicar desfoque instantâneo em vídeo/tela ao detectar conteúdo sensível, violento ou +18 até reanálise segura.",
+          en: "Discard captured frames immediately after age estimation (storing only result, estimate, and consent) and auto-blur live video/screenshare on sensitive, violent, or 18+ detection until re-verified safe.",
+        },
+        why: {
+          pt: "Protege menores contra acesso a links, vídeos e imagens restritas em conformidade com privacidade mínima de dados e resposta em tempo real.",
+          en: "Protects minors from restricted media and links while upholding minimal data retention and real-time stream safety.",
+        },
+      },
+      {
+        status: "implemented",
+        statusLabel: { pt: "Implementado", en: "Implemented" },
+        title: {
+          pt: "Painel administrativo global com RBAC por cargo, 2FA e reconciliação auditável",
+          en: "Global admin panel with role-based RBAC, 2FA, and auditable reconciliation",
+        },
+        problem: {
+          pt: "Operações financeiras, moderação de denúncias, feature flags e gestão de equipe exigem segregação estrita de privilégios.",
+          en: "Economic operations, moderation queues, feature flags, and staff administration require strict privilege separation.",
+        },
+        decision: {
+          pt: "Exigir autorização individual de equipe, restringir escopos por 8 cargos distintos e bloquear alterações críticas ou leitura sensível sem Autenticação de Dois Fatores (2FA).",
+          en: "Enforce per-user staff allowlisting, 8 distinct RBAC scopes, and mandatory 2FA for sensitive views and critical mutations.",
+        },
+        why: {
+          pt: "Impede escalação indevida de privilégios (inclusive autoalteração de OWNER pela UI) e garante rastreabilidade operacional.",
+          en: "Prevents privilege escalation (including UI-level OWNER self-modification) and maintains operational auditability.",
+        },
+      },
+      {
+        status: "implemented",
+        statusLabel: { pt: "Implementado", en: "Implemented" },
+        title: {
+          pt: "Separação dos editores rich-text Morse e controles de acessibilidade ao vivo",
+          en: "Decoupled Morse rich-text editors and live accessibility controls",
+        },
+        problem: {
+          pt: "Acoplar editores complexos no app dificulta testes e impede leitores de ajustar densidade, fonte e contraste segundo sua necessidade.",
+          en: "Coupling rich editors directly inside views hinders testing and limits per-user reading ergonomics.",
+        },
+        decision: {
+          pt: "Extrair Morse Chat-Web e MorseJs_Forum como pacotes TypeScript próprios e oferecer prévia ao vivo em Acessibilidade e Personalização.",
+          en: "Extract Morse Chat-Web and MorseJs_Forum as standalone TypeScript packages alongside live-preview Accessibility and Personalization settings.",
+        },
+        why: {
+          pt: "Une conforto visual imediato para o usuário final com engenharia modular testável em Vitest.",
+          en: "Pairs immediate reading comfort for end users with Vitest-verified modular architecture.",
+        },
+      },
+    ],
+    scope: {
+      implemented: [
+        {
+          pt: "Workspace 3 colunas, personalização (layouts, temas e ícones) e acessibilidade com prévia em tempo real",
+          en: "3-column workspace, personalization (layouts, themes, icons), and live-preview accessibility",
+        },
+        {
+          pt: "4 categorias de servidor, segurança de canal/servidor (+18, spoilers, antispam, 2FA moderação) e verificação facial sem retenção de imagens",
+          en: "4 server categories, server/channel safety guards (18+, spoilers, antispam, mod 2FA), and zero-retention facial age gating",
+        },
+        {
+          pt: "Detecção automática com desfoque em câmeras/telas e painel administrativo global com RBAC (8 cargos), OpenFeature e 2FA",
+          en: "Auto-blur detection on live cameras/screenshares plus global admin panel with 8-role RBAC, OpenFeature flags, and 2FA",
+        },
+        {
+          pt: "Bibliotecas de chat e fórum integráveis via wrapper React (Morse Chat-Web e MorseJs_Forum)",
+          en: "Standalone chat and forum libraries integrated via React wrappers (Morse Chat-Web & MorseJs_Forum)",
+        },
+      ],
+      next: [
+        {
+          pt: "Refinamento visual da tela de login e conclusão dos fluxos ainda marcados como em breve (suporte/extensões)",
+          en: "Visual polish of the sign-in screen and completion of upcoming support & extensions tools",
+        },
+        {
+          pt: "Suíte E2E completa cobrindo permissões entre categorias, verificação +18, streams e reconciliação",
+          en: "Full E2E suite covering category permissions, 18+ verification, live stream blurring, and reconciliation",
+        },
+      ],
+    },
+  },
+  {
+    slug: "morse-chat-web",
+    category: "frontend",
+    indexLabel: "02",
+    title: { pt: "Morse Chat-Web", en: "Morse Chat-Web" },
+    subtitle: { pt: "Biblioteca de compositor de chat", en: "Chat composer library" },
+    qualifier: {
+      pt: "Biblioteca TypeScript · v2.0.0 · Vitest + Shiki",
+      en: "TypeScript library · v2.0.0 · Vitest + Shiki",
+    },
+    description: {
+      pt: "Biblioteca multi-instância em TypeScript (com wrapper React opcional) para composição de mensagens com menções, spoilers em canvas, blocos de código Shiki e prévia de anexos.",
+      en: "Multi-instance TypeScript library (with optional React wrapper) for rich chat composition featuring mentions, canvas spoilers, Shiki code blocks, and attachment previews.",
+    },
+    cardSummary: {
+      pt: "Compositor multi-instância em TypeScript com menções, spoilers em canvas, Shiki e Vitest.",
+      en: "Multi-instance TypeScript composer with mentions, canvas spoilers, lazy Shiki, and Vitest.",
+    },
+    highlightValue: "1 dep",
+    highlightText: {
+      pt: "Dependência única de highlight (Shiki) carregada sob demanda apenas quando o primeiro bloco de código aparece.",
+      en: "Single runtime highlight dependency (Shiki) lazy-loaded only when the first code block appears.",
+    },
+    problemLine: {
+      pt: "Construir um editor rico seguro para chat sem vazar globais, bloquear a digitação ou inflar o bundle inicial.",
+      en: "Build a secure rich-text chat editor without global leaks, typing lag, or initial bundle bloat.",
+    },
+    role: { pt: "100% Autoral · Front-end, Motor TS & Back-end", en: "100% Solo Built · Front-end, TS Engine & Back-end" },
+    platform: { pt: "NPM Package (TS + React + CSS)", en: "NPM Package (TS + React + CSS)" },
+    statusKind: "implemented",
+    statusLabel: { pt: "Implementado", en: "Implemented" },
+    tags: ["TypeScript", "React", "Shiki", "Vitest"],
+    projectColor: "#146168",
+    image: null,
+    live: "",
+    repo: "https://github.com/ZiicoB/Morse_Chat-web",
+    spine: {
       problem: {
-        pt: "Mensagens curtas e tópicos com respostas longas exigem densidades de leitura diferentes.",
-        en: "Short messages and long-form discussion threads require different reading densities.",
+        pt: "Editores rich-text prontos costumam pesar no bundle, gerar HTML inseguro e conflitar quando há várias instâncias na página.",
+        en: "Off-the-shelf rich editors often bloat bundles, emit unsafe HTML, and clash across multiple instances.",
       },
       decision: {
-        pt: "Aplicar cartões de tópico com resumo e contagem de respostas no fórum, mantendo o chat compacto e linear.",
-        en: "Use topic cards with summaries and reply counts in forums while keeping chat compact and linear.",
+        pt: "Criar motor próprio sem IDs fixos nem globais em window, com lista fechada de tags (::tottem-rich::) e dynamic import para Shiki e pdfjs-dist.",
+        en: "Build a zero-global, zero-fixed-ID engine with an allowlist serializer (::tottem-rich::) and dynamic imports for Shiki and pdfjs-dist.",
       },
-      why: {
-        pt: "Permite escanear discussões antigas rapidamente sem misturar assuntos no mesmo fluxo.",
-        en: "Makes scanning past discussions fast without mixing topics inside the same stream.",
+      delivery: {
+        pt: "Pacote tottem-chat-composer v2.0.0 com build Vite, tipos .d.ts, ESLint strict, Stylelint e testes round-trip em Vitest.",
+        en: "tottem-chat-composer v2.0.0 package with Vite build, .d.ts types, strict ESLint, Stylelint, and Vitest round-trip tests.",
       },
     },
-  ],
-  scope: {
-    implemented: [
-      { pt: "Estrutura visual de servidores, canais, fóruns e perfis", en: "Visual layout for servers, channels, forums, and profiles" },
-      { pt: "Tokens de contraste e estados interativos em roxo", en: "Contrast tokens and interactive purple states" },
+    origin: {
+      pt: "O Morse Chat-Web nasceu para alimentar todas as caixas de mensagem do TottemCamp com precisão total sobre formato gravado, contagem de grafemas Unicode, menções por cargo com cor dinâmica e segurança contra XSS no colar/soltar.",
+      en: "Morse Chat-Web was built to power every chat box in TottemCamp with exact control over serialized format, Unicode grapheme counting, role-colored mentions, and XSS-safe paste sanitization.",
+    },
+    flowSteps: [
+      {
+        step: "01",
+        title: { pt: "Motor & Allowlist", en: "Engine & Allowlist" },
+        detail: {
+          pt: "parseMessage e sanitizeMessageHtml garantem idempotência entre setValue(x) e getValue().",
+          en: "parseMessage and sanitizeMessageHtml guarantee round-trip idempotency between setValue and getValue.",
+        },
+      },
+      {
+        step: "02",
+        title: { pt: "Lazy Shiki & PDF.js", en: "Lazy Shiki & PDF.js" },
+        detail: {
+          pt: "Motor JS do Shiki (15 linguagens) e pdfjs-dist só são baixados quando usados, com cache por código/tema.",
+          en: "Shiki JS engine (15 languages) and pdfjs-dist load only on demand, cached by code and theme.",
+        },
+      },
+      {
+        step: "03",
+        title: { pt: "Canvas Spoilers & Mídia", en: "Canvas Spoilers & Media" },
+        detail: {
+          pt: "Partículas animadas em <canvas> fora do texto editável, respeitando prefers-reduced-motion e CORS proxy.",
+          en: "Animated <canvas> particles outside editable DOM, respecting prefers-reduced-motion and CORS image proxy.",
+        },
+      },
     ],
-    next: [
-      { pt: "Persistência em tempo real e testes de fluxos completos", en: "Real-time persistence and end-to-end flow testing" },
-      { pt: "Publicação de demonstração interativa e repositório", en: "Publishing interactive demo and repository" },
+    decisions: [
+      {
+        status: "implemented",
+        statusLabel: { pt: "Testado no Vitest", en: "Tested in Vitest" },
+        title: {
+          pt: "Serialização ::tottem-rich:: sem classes nem style inline",
+          en: "::tottem-rich:: serialization with zero inline styles or classes",
+        },
+        problem: {
+          pt: "Navegadores injetam spans e estilos arbitrários no contenteditable ao colar conteúdo externo.",
+          en: "Browsers inject arbitrary spans and inline styles into contenteditable on paste.",
+        },
+        decision: {
+          pt: "Passar toda entrada (setValue, paste e drop) por uma allowlist estrita de tags e atributos data-*.",
+          en: "Run every input path (setValue, paste, drop) through a strict tag and data-* allowlist.",
+        },
+        why: {
+          pt: "Garante armazenamento previsível, contagem exata de grafemas e proteção contra injeção de HTML.",
+          en: "Ensures predictable storage, accurate grapheme limits, and defense against HTML injection.",
+        },
+      },
+      {
+        status: "implemented",
+        statusLabel: { pt: "Implementado", en: "Implemented" },
+        title: {
+          pt: "Camada React sem recriar o editor a cada render",
+          en: "React wrapper without recreating editor instances on re-render",
+        },
+        problem: {
+          pt: "Callbacks inline no React costumam forçar desmontagem ou perda de foco em editores imperativos.",
+          en: "Inline React callbacks often trigger teardown or focus loss in imperative editors.",
+        },
+        decision: {
+          pt: "Ler callbacks via useRef e sincronizar estado dinâmico (anexos, menções, reply) por métodos imperativos set*.",
+          en: "Read callbacks via useRef and sync dynamic state (attachments, mentions, reply) via imperative set* methods.",
+        },
+        why: {
+          pt: "Preserva seleção do cursor, histórico de desfazer e zero flicker durante digitação rápida.",
+          en: "Preserves caret selection, undo stack, and flicker-free typing under frequent state updates.",
+        },
+      },
     ],
+    scope: {
+      implemented: [
+        {
+          pt: "Formatação completa, menções @user/@role, 15 linguagens no Shiki e editor de anotações em imagem",
+          en: "Full formatting, @user/@role mentions, 15 Shiki languages, and image annotation editor",
+        },
+        {
+          pt: "Suíte Vitest + jsdom cobrindo formato, código, catálogo i18n (MESSAGES) e wrapper React",
+          en: "Vitest + jsdom suite covering format round-trips, code blocks, i18n MESSAGES, and React wrapper",
+        },
+      ],
+      next: [
+        {
+          pt: "Publicação de playground estático online conectado ao repositório",
+          en: "Publishing a static online playground linked directly from the repo",
+        },
+      ],
+    },
   },
-};
-
-export const PREVIOUS_CASES: ProjectCase[] = [
-    {
-      slug: "portfolio-profissional",
-      indexLabel: "02",
-      title: { pt: "Portfólio profissional", en: "Professional portfolio" },
-      subtitle: { pt: "Site pessoal para recrutamento", en: "Personal site for job applications" },
-      qualifier: {
-        pt: "Projeto pessoal · arquitetura editorial em produção",
-        en: "Personal project · editorial architecture in production",
+  {
+    slug: "morse-forum",
+    category: "frontend",
+    indexLabel: "03",
+    title: { pt: "MorseJs_Forum", en: "MorseJs_Forum" },
+    subtitle: { pt: "Editor de documentos para fórum", en: "Forum document editor" },
+    qualifier: {
+      pt: "Biblioteca TypeScript · @tottem/forum-editor",
+      en: "TypeScript library · @tottem/forum-editor",
+    },
+    description: {
+      pt: "Editor de publicações longas para o fórum do TottemCamp com títulos hierárquicos, sumário automático, tabelas redimensionáveis, blocos retráteis e layout de imagens lado a lado.",
+      en: "Long-form forum document editor for TottemCamp with hierarchical headings, auto TOC, resizable tables, collapsible folds, and side-by-side image rows.",
+    },
+    cardSummary: {
+      pt: "Editor rich-text de artigos em TypeScript com sumário, tabelas redimensionáveis e vídeo sob demanda.",
+      en: "Long-form TypeScript document editor with auto TOC, resizable tables, and click-to-load video.",
+    },
+    highlightValue: "100%",
+    highlightText: {
+      pt: "CSS isolado sob .forum-doc usando apenas tokens --tc-* sem cores fixas (validado por Stylelint).",
+      en: "CSS scoped under .forum-doc using only --tc-* design tokens with zero hardcoded colors (enforced by Stylelint).",
+    },
+    problemLine: {
+      pt: "Permitir artigos ricos com tabelas, mídia em linha e embeds de vídeo mantendo HTML mínimo e seguro.",
+      en: "Support rich articles with tables, inline media rows, and video embeds while keeping HTML minimal and safe.",
+    },
+    role: { pt: "100% Autoral · Front-end, Motor TS & Back-end", en: "100% Solo Built · Front-end, TS Engine & Back-end" },
+    platform: { pt: "Library (TS + tsup + Vitest)", en: "Library (TS + tsup + Vitest)" },
+    statusKind: "implemented",
+    statusLabel: { pt: "Implementado", en: "Implemented" },
+    tags: ["TypeScript", "Shiki", "React", "Vitest"],
+    projectColor: "#254F82",
+    image: null,
+    live: "",
+    repo: "https://github.com/ZiicoB/MorseJs_Forum",
+    spine: {
+      problem: {
+        pt: "Artigos técnicos de fórum exigem muito mais estrutura que mensagens de chat — tabelas, sumário navegável, blocos retráteis e imagens alinhadas — sem abrir brechas de iframe/script.",
+        en: "Technical forum posts need far more structure than chat — tables, navigable TOCs, fold blocks, aligned images — without iframe/script risks.",
       },
-      description: {
-        pt: "Portfólio multilíngue com alternância de temas, filtros de conteúdo, roadmap de experiências e sistema de habilidades organizado por áreas.",
-        en: "Multilingual portfolio with theme switching, content filters, experience roadmap and area-based skills system.",
+      decision: {
+        pt: "Estender o contrato ::tottem-rich:: com blocos estruturados, alças de arrasto para imagens vizinhas e carregamento de vídeo YouTube/Vimeo apenas no clique.",
+        en: "Extend the ::tottem-rich:: contract with structured blocks, drag handles for side-by-side images, and click-only YouTube/Vimeo loading.",
       },
-      highlightValue: "03",
-      highlightText: {
-        pt: "Temas integrados (Night, Light e Graphite) com suporte completo a 4 idiomas e navegação por estudos de caso.",
-        en: "Integrated themes (Night, Light, and Graphite) with 4-language support and case-study navigation.",
-      },
-      problemLine: {
-        pt: "Apresentar projetos, trajetória e nível técnico de forma clara e rápida para recrutadores.",
-        en: "Present projects, background, and technical stack clearly and quickly for recruiters.",
-      },
-      role: { pt: "Design & Desenvolvimento Front-end", en: "Design & Front-end Development" },
-      platform: { pt: "Web (React 19 + TypeScript + Vite)", en: "Web (React 19 + TypeScript + Vite)" },
-      statusKind: "implemented",
-      statusLabel: { pt: "Implementado", en: "Implemented" },
-      tags: ["React", "TypeScript", "HTML", "CSS", "Vite", "i18n"],
-      focusPills: ["MULTI-TEMA", "I18N (4 IDIOMAS)", "ACESSIBILIDADE", "CASE STUDIES"],
-      projectColor: "#7950D9",
-      image: "assets/portfolio-preview.webp",
-      live: "",
-      repo: "",
-      spine: {
-        problem: {
-          pt: "Portfólios genéricos costumam esconder o raciocínio por trás dos projetos e dificultar a leitura rápida por quem recruta.",
-          en: "Generic portfolios often hide the reasoning behind projects and slow down quick scanning by recruiters.",
-        },
-        decision: {
-          pt: "Combinar paleta roxa plana sem ruído visual com cards editoriais amplos e páginas de detalhes dedicadas.",
-          en: "Combine a flat, noise-free purple palette with large editorial showcase cards and dedicated detail pages.",
-        },
-        delivery: {
-          pt: "Aplicação rápida em React + Vite com troca instantânea de tema, i18n em PT/EN/FR/ES e lightbox nativo.",
-          en: "Fast React + Vite application with instant theme switching, PT/EN/FR/ES i18n, and native lightbox.",
-        },
-      },
-      origin: {
-        pt: "Este portfólio foi construído para ir além de uma vitrine estática: cada projeto ganhou espaço editorial para explicar problema, decisões de interface e estado real de implementação, mantendo a identidade roxa consistente nos modos escuro, claro e grafite.",
-        en: "This portfolio was built to go beyond a static gallery: each project has dedicated editorial space to explain the problem, UI decisions, and implementation status while preserving a consistent purple identity across Night, Light, and Graphite themes.",
-      },
-      flowSteps: [
-        { step: "01", title: { pt: "Tokens & Temas", en: "Tokens & Themes" }, detail: { pt: "Paleta roxa calibrada para Night, Light e Graphite.", en: "Purple palette calibrated for Night, Light, and Graphite." } },
-        { step: "02", title: { pt: "Vitrine Flexível", en: "Flexible Showcase" }, detail: { pt: "Alternância imediata entre modo Lista editorial e modo Cards.", en: "Instant switching between editorial List mode and Card grid." } },
-        { step: "03", title: { pt: "Páginas de Case", en: "Case Pages" }, detail: { pt: "Leitura aprofundada por projeto com zoom nativo em <dialog>.", en: "Deep-dive pages per project with native <dialog> zoom." } },
-      ],
-      decisions: [
-        {
-          status: "implemented",
-          statusLabel: { pt: "Implementado", en: "Implemented" },
-          title: {
-            pt: "Cards editoriais alternados com leitura direta",
-            en: "Alternating editorial showcase cards",
-          },
-          problem: {
-            pt: "Grades pequenas apertam descrições e reduzem o destaque visual das interfaces criadas.",
-            en: "Small card grids cram descriptions and shrink visual previews of the interfaces built.",
-          },
-          decision: {
-            pt: "Dedicar faixas horizontais amplas para cada projeto, alternando a posição da área visual entre esquerda e direita.",
-            en: "Dedicate wide horizontal bands to each project, alternating the visual showcase between left and right.",
-          },
-          why: {
-            pt: "Cria ritmo de leitura na rolagem e valoriza as capturas de interface sem poluir a tela.",
-            en: "Creates visual rhythm while scrolling and showcases UI previews without clutter.",
-          },
-        },
-        {
-          status: "implemented",
-          statusLabel: { pt: "Implementado", en: "Implemented" },
-          title: {
-            pt: "Páginas de detalhes + Lightbox nativo acessível",
-            en: "Detail pages + accessible native Lightbox",
-          },
-          problem: {
-            pt: "Colocar toda a explicação técnica na página inicial deixaria o portfólio longo demais.",
-            en: "Putting full technical explanations on the home page would make scrolling overwhelming.",
-          },
-          decision: {
-            pt: "Separar cada projeto em uma rota própria de estudo de caso com inspeção de imagem em <dialog> nativo.",
-            en: "Separate each project into its own case study route with native <dialog> image zoom inspection.",
-          },
-          why: {
-            pt: "Mantém a página principal objetiva e oferece profundidade para quem quiser avaliar decisões técnicas.",
-            en: "Keeps the home page concise while giving depth to reviewers evaluating technical choices.",
-          },
-        },
-      ],
-      scope: {
-        implemented: [
-          { pt: "3 temas persistentes (Night, Light, Graphite) e 4 idiomas", en: "3 persistent themes (Night, Light, Graphite) and 4 languages" },
-          { pt: "Páginas individuais de projeto com Lightbox <dialog>", en: "Individual project pages with <dialog> Lightbox" },
-        ],
-        next: [
-          { pt: "Publicação de capturas reais de todos os projetos", en: "Publishing real screenshots for every project" },
-          { pt: "Conexão de links ao vivo e repositórios públicos", en: "Connecting live demos and public repositories" },
-        ],
+      delivery: {
+        pt: "Pacote ESM + tipos (.d.ts) gerado com tsup, tokens CSS validados por Stylelint e testes completos em Vitest.",
+        en: "ESM package + .d.ts types bundled with tsup, Stylelint-enforced CSS tokens, and Vitest test suite.",
       },
     },
-    {
-      slug: "battery-monitor",
-      indexLabel: "03",
-      title: { pt: "Battery Monitor", en: "Battery Monitor" },
-      subtitle: { pt: "Conceito de aplicativo desktop", en: "Desktop application concept" },
-      qualifier: {
-        pt: "Conceito de produto · interface utilitária desktop",
-        en: "Product concept · desktop utility interface",
+    origin: {
+      pt: "Enquanto o Morse Chat-Web resolve mensagens rápidas, o MorseJs_Forum foi desenhado para leitura prolongada e documentação comunitária, compartilhando o mesmo motor de realce Shiki e regras de spoiler.",
+      en: "While Morse Chat-Web optimizes quick messages, MorseJs_Forum was designed for long-form reading and community docs while sharing the same Shiki engine and spoiler rules.",
+    },
+    flowSteps: [
+      {
+        step: "01",
+        title: { pt: "Blocos & Slash Menu", en: "Blocks & Slash Menu" },
+        detail: {
+          pt: "Comando / insere títulos H1–H4, listas de tarefas, tabelas, sumário (<nav data-toc>) e blocos <details>.",
+          en: "Slash command / inserts H1–H4 headings, task lists, tables, TOCs (<nav data-toc>), and <details> folds.",
+        },
       },
-      description: {
-        pt: "Conceito visual para monitorar bateria de periféricos conectados ao computador, com indicadores claros e leitura rápida.",
-        en: "Visual concept to monitor battery levels of peripherals connected to the computer, with clear indicators and quick reading.",
+      {
+        step: "02",
+        title: { pt: "Mídia Lado a Lado", en: "Side-by-Side Media" },
+        detail: {
+          pt: "Arrastar uma imagem junto à vizinha agrupa com data-row e ajusta porcentagens de largura automaticamente.",
+          en: "Dragging an image next to a sibling groups them via data-row and auto-balances percentage widths.",
+        },
       },
-      highlightValue: "1s",
-      highlightText: {
-        pt: "Leitura instantânea do estado de carga de mouse, teclado e headset sem abrir softwares pesados de cada fabricante.",
-        en: "Instant battery readout for mouse, keyboard, and headset without opening heavy vendor suites.",
+      {
+        step: "03",
+        title: { pt: "Vídeos Sem Peso Inicial", en: "Zero-Eager Video Embeds" },
+        detail: {
+          pt: "Salva apenas o link; exibe capa 16:9 e só injeta iframe youtube-nocookie/vimeo com sandbox após o clique.",
+          en: "Stores only the link; renders a 16:9 poster and mounts sandboxed youtube-nocookie/vimeo iframe only on click.",
+        },
       },
-      problemLine: {
-        pt: "Checar a carga de vários periféricos sem depender de aplicativos separados e lentos.",
-        en: "Check battery levels across multiple peripherals without relying on separate heavy vendor apps.",
-      },
-      role: { pt: "Product & UI Design", en: "Product & UI Design" },
-      platform: { pt: "Desktop Utility (Concept)", en: "Desktop Utility (Concept)" },
-      statusKind: "concept",
-      statusLabel: { pt: "Conceito de UI", en: "UI Concept" },
-      tags: ["UI Design", "Figma", "Desktop", "Concept"],
-      focusPills: ["MICRO-INTERFACE", "LEITURA RÁPIDA", "ALERTAS VISUAIS", "SYSTEM TRAY"],
-      projectColor: "#9B684A",
-      image: null,
-      live: "",
-      repo: "",
-      spine: {
+    ],
+    decisions: [
+      {
+        status: "implemented",
+        statusLabel: { pt: "Implementado", en: "Implemented" },
+        title: {
+          pt: "Player de vídeo carregado somente no clique e fora do histórico undo",
+          en: "Click-to-load video player excluded from serialization and undo stack",
+        },
         problem: {
-          pt: "Cada periférico sem fio exige um software diferente apenas para conferir a porcentagem restante de bateria.",
-          en: "Each wireless peripheral often requires its own bloated app just to check remaining battery percentage.",
+          pt: "Gravar <iframe> no documento quebra sanitização e carrega scripts pesados de terceiros ao abrir um tópico.",
+          en: "Saving <iframe> inside documents breaks sanitization and eagerly loads heavy third-party scripts.",
         },
         decision: {
-          pt: "Projetar um painel compacto na bandeja do sistema com barras limpas, status de carregamento e alerta discreto.",
-          en: "Design a compact system-tray popover with clean meters, charging status, and discreet low-battery alerts.",
+          pt: "Persistir <p><a href=\"…\"> e montar o iframe apenas como estado transitório de reprodução.",
+          en: "Persist <p><a href=\"…\"> and mount the iframe strictly as transient playback state.",
         },
-        delivery: {
-          pt: "Estudo visual de estados críticos, ícones de dispositivos e hierarquia numérica de alta legibilidade.",
-          en: "Visual study of critical states, device iconography, and high-legibility numeric hierarchy.",
+        why: {
+          pt: "Mantém a página rápida na leitura, protege privacidade (youtube-nocookie) e simplifica a CSP.",
+          en: "Keeps reading fast, preserves privacy (youtube-nocookie), and simplifies server CSP rules.",
         },
       },
-      origin: {
-        pt: "Usar mouse, teclado e fone sem fio de marcas diferentes costuma obrigar o usuário a manter três utilitários em segundo plano. O Battery Monitor nasceu como um exercício de interface minimalista focado em uma única tarefa: mostrar quanto tempo de carga resta em cada dispositivo.",
-        en: "Using wireless mice, keyboards, and headsets from different brands often forces users to keep three background utilities running. Battery Monitor started as a minimalist UI exercise focused on one job: showing remaining charge per device at a glance.",
+    ],
+    scope: {
+      implemented: [
+        {
+          pt: "Editor completo com tabelas redimensionáveis, sumário dinâmico, marcação de imagens e i18n",
+          en: "Complete editor with resizable tables, dynamic TOC, image annotation, and i18n catalog",
+        },
+        {
+          pt: "Pipeline npm run check (tsc, ESLint strict, Stylelint sem cores fixas, Vitest e tsup)",
+          en: "npm run check pipeline (tsc, strict ESLint, zero-hardcoded-color Stylelint, Vitest, tsup)",
+        },
+      ],
+      next: [
+        {
+          pt: "Publicação da demo estática (demo-dist) no GitHub Pages para teste direto no navegador",
+          en: "Deploying static demo (demo-dist) to GitHub Pages for live browser testing",
+        },
+      ],
+    },
+  },
+  {
+    slug: "morse-editor",
+    category: "systems",
+    indexLabel: "04",
+    title: { pt: "Morse Editor", en: "Morse Editor" },
+    subtitle: { pt: "Aplicativo desktop Windows offline", en: "Offline Windows desktop app" },
+    qualifier: {
+      pt: "Desktop Electron · Release v1.0.1 publicada",
+      en: "Electron desktop · v1.0.1 release published",
+    },
+    description: {
+      pt: "Aplicativo desktop para Windows baseado em Electron que empacota o editor offline com protocolo interno app://editor/, persistência local e instalador com atualização automática.",
+      en: "Electron-based Windows desktop app packaging the offline editor with an internal app://editor/ protocol, local persistence, and auto-updating installer.",
+    },
+    cardSummary: {
+      pt: "App desktop offline para Windows em Electron com protocolo interno app://editor/ e releases v1.0.1.",
+      en: "Offline Windows Electron app with internal app://editor/ protocol and published v1.0.1 releases.",
+    },
+    highlightValue: "v1.0.1",
+    highlightText: {
+      pt: "Instalador Windows gerado com electron-builder (.exe + blockmap + latest.yml) rodando sem navegador nem internet.",
+      en: "Windows installer built with electron-builder (.exe + blockmap + latest.yml) running offline without a browser.",
+    },
+    problemLine: {
+      pt: "Transformar um editor web em software Windows autônomo com rascunhos locais e atualização incremental.",
+      en: "Package a web editor into a standalone Windows app with local drafts and incremental updates.",
+    },
+    role: { pt: "100% Autoral · Front-end & Back-end Desktop (Electron)", en: "100% Solo Built · Front-end & Desktop Back-end (Electron)" },
+    platform: { pt: "Windows (Electron + electron-builder)", en: "Windows (Electron + electron-builder)" },
+    statusKind: "implemented",
+    statusLabel: { pt: "Release publicada", en: "Released" },
+    tags: ["Electron", "JavaScript", "HTML", "CSS"],
+    projectColor: "#50479A",
+    image: null,
+    live: "",
+    repo: "https://github.com/ZiicoB/Morse-Editor-App",
+    spine: {
+      problem: {
+        pt: "Usuários que escrevem offline precisam abrir o editor direto da área de trabalho sem subir servidor local ou depender de abas do navegador.",
+        en: "Offline writers need to launch the editor from their desktop without local dev servers or browser tabs.",
       },
-      flowSteps: [
-        { step: "01", title: { pt: "Descoberta", en: "Discovery" }, detail: { pt: "Leitura unificada de periféricos via 2.4 GHz e Bluetooth.", en: "Unified peripheral readout over 2.4 GHz and Bluetooth." } },
-        { step: "02", title: { pt: "Priorização", en: "Prioritization" }, detail: { pt: "Dispositivos abaixo de 20% sobem para o topo do popover.", en: "Devices under 20% automatically pin to the top." } },
-        { step: "03", title: { pt: "System Tray HUD", en: "System Tray HUD" }, detail: { pt: "Consulta em menos de 1 segundo sem abrir janelas pesadas.", en: "Check charge in under 1 second without heavy windows." } },
-      ],
-      decisions: [
-        {
-          status: "concept",
-          statusLabel: { pt: "Conceito", en: "Concept" },
-          title: {
-            pt: "Hierarquia por urgência de recarga",
-            en: "Hierarchy by charging urgency",
-          },
-          problem: {
-            pt: "Quando todos os indicadores parecem iguais, um periférico prestes a desligar passa despercebido.",
-            en: "When every meter looks identical, a device about to run out of power goes unnoticed.",
-          },
-          decision: {
-            pt: "Ordenar automaticamente dispositivos críticos no topo e destacar níveis abaixo de 20% com contraste imediato.",
-            en: "Automatically pin low-battery devices to the top and highlight levels below 20% with high-contrast cues.",
-          },
-          why: {
-            pt: "Garante que o usuário perceba o que precisa ir para o cabo em menos de um segundo.",
-            en: "Ensures users notice which device needs charging in under a second.",
-          },
-        },
-        {
-          status: "concept",
-          statusLabel: { pt: "Conceito", en: "Concept" },
-          title: {
-            pt: "Janela compacta orientada à bandeja do sistema",
-            en: "Compact tray-anchored popover",
-          },
-          problem: {
-            pt: "Janelas grandes interrompem o fluxo de trabalho apenas para checar uma porcentagem.",
-            en: "Full-sized windows interrupt workflow just to check a battery percentage.",
-          },
-          decision: {
-            pt: "Limitar a interface a um popover enxuto com status, conexão (2.4 GHz / Bluetooth) e tempo estimado.",
-            en: "Keep the interface to a focused popover showing status, connection mode (2.4 GHz / Bluetooth), and estimate.",
-          },
-          why: {
-            pt: "Mantém o utilitário leve visualmente e coerente com o sistema operacional.",
-            en: "Keeps the utility lightweight and visually native to the desktop environment.",
-          },
-        },
-      ],
-      scope: {
-        implemented: [
-          { pt: "Exploração visual de cards de dispositivos e estados de alerta", en: "Visual exploration of device cards and alert states" },
-          { pt: "Definição de tokens para leitura rápida em modo escuro", en: "Token definition for fast reading in dark mode" },
-        ],
-        next: [
-          { pt: "Protótipo desktop em Electron ou Tauri lendo dispositivos HID", en: "Desktop prototype in Electron or Tauri reading HID devices" },
-          { pt: "Testes de contraste e notificações nativas", en: "Contrast testing and native notifications" },
-        ],
+      decision: {
+        pt: "Empacotar o dist/ do editor dentro do Electron servindo via app://editor/ e salvando rascunhos em %APPDATA%\\Morsejs Editor.",
+        en: "Bundle the editor dist/ inside Electron via app://editor/ and persist drafts under %APPDATA%\\Morsejs Editor.",
+      },
+      delivery: {
+        pt: "Executável Windows (Morse-Editor.exe) com metadados latest.yml e .blockmap publicados nas Releases do GitHub.",
+        en: "Windows executable (Morse-Editor.exe) with latest.yml and .blockmap artifacts published on GitHub Releases.",
       },
     },
+    origin: {
+      pt: "O Morse Editor nasceu como extensão desktop da família Morse para oferecer experiência nativa no Windows: atalho no menu Iniciar, janela dedicada, zero dependência de internet e recuperação automática de rascunhos.",
+      en: "Morse Editor was created as the desktop counterpart of the Morse family to offer a native Windows workflow: Start menu shortcut, dedicated window, offline reliability, and draft persistence.",
+    },
+    flowSteps: [
+      {
+        step: "01",
+        title: { pt: "Protocolo app://", en: "app:// Protocol" },
+        detail: {
+          pt: "Serve os arquivos estáticos compilados em janela isolada sem expor servidor HTTP local.",
+          en: "Serves compiled static assets inside an isolated window without exposing a local HTTP server.",
+        },
+      },
+      {
+        step: "02",
+        title: { pt: "Persistência %APPDATA%", en: "%APPDATA% Persistence" },
+        detail: {
+          pt: "Rascunhos e estado do documento ficam gravados localmente entre sessões.",
+          en: "Drafts and document state persist locally across app restarts.",
+        },
+      },
+      {
+        step: "03",
+        title: { pt: "Build & Releases", en: "Build & Releases" },
+        detail: {
+          pt: "electron-builder gera instalador, blockmap delta e manifesto latest.yml para distribuição.",
+          en: "electron-builder outputs installer, delta blockmap, and latest.yml manifest for updates.",
+        },
+      },
+    ],
+    decisions: [
+      {
+        status: "implemented",
+        statusLabel: { pt: "Publicado no GitHub", en: "Published on GitHub" },
+        title: {
+          pt: "Empacotamento autocontido com atualização por blockmap",
+          en: "Self-contained packaging with blockmap delta updates",
+        },
+        problem: {
+          pt: "Atualizar aplicativos Electron exige baixar instaladores inteiros se não houver manifesto delta.",
+          en: "Updating Electron apps forces full installer downloads without delta manifests.",
+        },
+        decision: {
+          pt: "Publicar cada versão com .exe, .blockmap e latest.yml no GitHub Releases.",
+          en: "Publish every release with .exe, .blockmap, and latest.yml on GitHub Releases.",
+        },
+        why: {
+          pt: "Mantém distribuição reproduzível e pronta para atualização incremental nativa no Windows.",
+          en: "Keeps distribution reproducible and ready for native incremental Windows updates.",
+        },
+      },
+    ],
+    scope: {
+      implemented: [
+        {
+          pt: "Releases v1.0.0 e v1.0.1 publicadas com executável Windows e metadados de atualização",
+          en: "Releases v1.0.0 and v1.0.1 published with Windows binaries and update manifests",
+        },
+      ],
+      next: [
+        {
+          pt: "Assinatura digital de código e publicação do código-fonte completo do empacotador",
+          en: "Code signing certificate and publishing full packager source tree",
+        },
+      ],
+    },
+  },
+  {
+    slug: "camp-auditor",
+    category: "systems",
+    indexLabel: "05",
+    title: { pt: "Camp_Auditor.Nv3", en: "Camp_Auditor.Nv3" },
+    subtitle: { pt: "Sistema de auditoria técnica & segurança", en: "Technical & security auditing system" },
+    qualifier: {
+      pt: "Ferramenta interna de QA · segurança, UX e código",
+      en: "Internal QA tooling · security, UX & code",
+    },
+    description: {
+      pt: "Sistema estruturado de auditoria que inspeciona código, interfaces, fluxos e instruções para detectar vulnerabilidades, regressões de UX e inconsistências antes do deploy.",
+      en: "Structured auditing workflow inspecting code, UI, flows, and instructions to catch security vulnerabilities, UX regressions, and inconsistencies before deploy.",
+    },
+    cardSummary: {
+      pt: "Auditoria automatizada de segurança, UX, acessibilidade e código com modo diagnóstico ou correção.",
+      en: "Automated auditing of security, UX, accessibility, and code with review-only or review-and-fix modes.",
+    },
+    highlightValue: "02",
+    highlightText: {
+      pt: "Modos operacionais: avaliação somente leitura (relatório de riscos) ou diagnóstico + correção aplicada.",
+      en: "Operating modes: read-only risk report or full diagnosis with verified remediation.",
+    },
+    problemLine: {
+      pt: "Evitar que falhas de segurança, acessibilidade ou fluxo passem despercebidas entre revisões.",
+      en: "Prevent security, accessibility, or flow defects from slipping through iterations.",
+    },
+    role: { pt: "100% Autoral · Front-end, Back-end & QA", en: "100% Solo Built · Front-end, Back-end & QA" },
+    platform: { pt: "CLI / Agent Skill Workflow", en: "CLI / Agent Skill Workflow" },
+    statusKind: "implemented",
+    statusLabel: { pt: "Em uso interno", en: "In active use" },
+    tags: ["QA", "Accessibility", "TypeScript"],
+    projectColor: "#485D38",
+    image: null,
+    live: "",
+    repo: "",
+    isPrivateRepo: true,
+    spine: {
+      problem: {
+        pt: "Revisões manuais pontuais deixam passar regressões em contraste, validação de entrada, estados vazios e alinhamento entre código e texto.",
+        en: "Ad-hoc manual reviews miss regressions in contrast, input validation, empty states, and code-copy alignment.",
+      },
+      decision: {
+        pt: "Codificar um checklist de auditoria em camadas (segurança, semântica, UX, performance e consistência) com dois modos explícitos de execução.",
+        en: "Codify a layered audit checklist (security, semantics, UX, performance, consistency) with two explicit execution modes.",
+      },
+      delivery: {
+        pt: "Processo reproduzível aplicado continuamente nos projetos da família Morse, TottemCamp e neste portfólio.",
+        en: "Reproducible audit workflow applied across the Morse ecosystem, TottemCamp, and this portfolio.",
+      },
+    },
+    origin: {
+      pt: "O Camp_Auditor.Nv3 surgiu da necessidade de padronizar revisões rigorosas nos projetos autorais, unindo critérios de segurança back-end, acessibilidade WCAG 2.2 e acabamento de UI em um fluxo único.",
+      en: "Camp_Auditor.Nv3 emerged to standardize rigorous reviews across personal projects, combining back-end security, WCAG 2.2 accessibility, and UI polish in one workflow.",
+    },
+    flowSteps: [
+      {
+        step: "01",
+        title: { pt: "Varredura por Camadas", en: "Layered Inspection" },
+        detail: {
+          pt: "Checa validação de entrada, URLs/XSS, estados assíncronos, foco de teclado e semântica HTML.",
+          en: "Inspects input validation, URL/XSS safety, async states, keyboard focus, and HTML semantics.",
+        },
+      },
+      {
+        step: "02",
+        title: { pt: "Classificação P0–P2", en: "P0–P2 Triage" },
+        detail: {
+          pt: "Separa bloqueadores críticos de melhorias de UX e otimizações de código.",
+          en: "Separates critical blockers from UX improvements and code optimizations.",
+        },
+      },
+      {
+        step: "03",
+        title: { pt: "Validação Pós-Correção", en: "Post-Fix Verification" },
+        detail: {
+          pt: "No modo correção, exige revalidação real em build e fluxo afetado.",
+          en: "In fix mode, enforces build and affected-flow verification after edits.",
+        },
+      },
+    ],
+    decisions: [
+      {
+        status: "implemented",
+        statusLabel: { pt: "Em uso", en: "In use" },
+        title: {
+          pt: "Separação estrita entre modo Diagnóstico e modo Correção",
+          en: "Strict separation between Review-only and Review-and-fix modes",
+        },
+        problem: {
+          pt: "Editar arquivos durante uma auditoria exploratória pode mascarar causas raiz ou alterar código sem aprovação.",
+          en: "Editing files mid-audit can obscure root causes or modify code before sign-off.",
+        },
+        decision: {
+          pt: "Exigir seleção explícita do modo antes da execução para manter relatórios rastreáveis.",
+          en: "Require explicit mode selection up front to keep reports traceable and deterministic.",
+        },
+        why: {
+          pt: "Garante previsibilidade e segurança em repositórios sensíveis.",
+          en: "Guarantees predictability and safety in sensitive repositories.",
+        },
+      },
+    ],
+    scope: {
+      implemented: [
+        {
+          pt: "Roteiros de auditoria cobrindo código, UI, acessibilidade, dados e processos",
+          en: "Audit playbooks covering code, UI, accessibility, data, and workflows",
+        },
+      ],
+      next: [
+        {
+          pt: "Exportação de relatórios estruturados em Markdown/JSON integrados a CI",
+          en: "Structured Markdown/JSON report export integrated with CI pipelines",
+        },
+      ],
+    },
+  },
+  {
+    slug: "site-filmes",
+    category: "frontend",
+    indexLabel: "06",
+    title: { pt: "Filmes+", en: "Filmes+" },
+    subtitle: { pt: "Landing page de streaming responsiva", en: "Responsive streaming landing page" },
+    qualifier: {
+      pt: "Projeto Front-end · publicado na Vercel",
+      en: "Front-end project · live on Vercel",
+    },
+    description: {
+      pt: "Página inicial responsiva de um serviço fictício de streaming de filmes e séries, projetada com HTML5 e CSS3 puros para desktop, tablet e celular.",
+      en: "Responsive landing page for a fictional streaming service, crafted in pure HTML5 and CSS3 across desktop, tablet, and mobile viewports.",
+    },
+    cardSummary: {
+      pt: "Landing page responsiva de streaming em HTML5 e CSS3 publicada na Vercel.",
+      en: "Responsive streaming landing page in HTML5 and CSS3 live on Vercel.",
+    },
+    highlightValue: "03",
+    highlightText: {
+      pt: "Breakpoints calibrados (desktop, tablet e mobile) com zero dependências externas de CSS.",
+      en: "Calibrated breakpoints (desktop, tablet, and mobile) with zero external CSS frameworks.",
+    },
+    problemLine: {
+      pt: "Construir uma vitrine visual de alto contraste inspirada em plataformas de streaming com CSS puro.",
+      en: "Build a high-contrast streaming showcase inspired by major platforms in pure CSS.",
+    },
+    role: { pt: "100% Autoral · Design, Front-end & Código Completo", en: "100% Solo Built · Design, Front-end & Full Code" },
+    platform: { pt: "Web Responsiva (Vercel)", en: "Responsive Web (Vercel)" },
+    statusKind: "implemented",
+    statusLabel: { pt: "Publicado", en: "Live" },
+    tags: ["HTML", "CSS", "JavaScript"],
+    projectColor: "#773650",
+    image: null,
+    live: "https://site-filmes-plum.vercel.app",
+    repo: "https://github.com/ZiicoB/Site_Filmes",
+    spine: {
+      problem: {
+        pt: "Layouts ricos em mídia costumam quebrar proporções, sobrepor textos em telas menores e perder hierarquia visual.",
+        en: "Media-heavy layouts easily break aspect ratios, overlap copy on small screens, and lose visual hierarchy.",
+      },
+      decision: {
+        pt: "Separar folha base (styles.css) e folha responsiva (responsive.css), ajustando grids, tipografia e espaçamentos por faixa de tela.",
+        en: "Separate base styles (styles.css) and responsive rules (responsive.css) to tune grids, typography, and spacing per viewport.",
+      },
+      delivery: {
+        pt: "Site completo publicado na Vercel com assets tratados e comportamento validado em desktop e celular.",
+        en: "Full live site deployed on Vercel with custom assets validated on desktop and mobile.",
+      },
+    },
+    origin: {
+      pt: "Desenvolvido como segundo projeto prático de HTML5 e CSS3 para dominar layout responsivo sem depender de frameworks, incluindo produção e edição de mídia visual.",
+      en: "Built as a hands-on HTML5 and CSS3 project to master responsive layouts without frameworks, including custom visual asset editing.",
+    },
+    flowSteps: [
+      {
+        step: "01",
+        title: { pt: "Hero & Planos", en: "Hero & Plans" },
+        detail: {
+          pt: "Chamada principal com contraste forte e hierarquia clara de assinatura.",
+          en: "High-contrast hero section with clear subscription call-to-action hierarchy.",
+        },
+      },
+      {
+        step: "02",
+        title: { pt: "Seções de Recursos", en: "Feature Sections" },
+        detail: {
+          pt: "Blocos alternados apresentando catálogo, telas compatíveis e download offline.",
+          en: "Alternating feature blocks presenting catalog, supported devices, and offline viewing.",
+        },
+      },
+      {
+        step: "03",
+        title: { pt: "Deploy Contínuo", en: "Live Deployment" },
+        detail: {
+          pt: "Publicado na Vercel para inspeção direta em qualquer dispositivo.",
+          en: "Deployed live on Vercel for instant cross-device inspection.",
+        },
+      },
+    ],
+    decisions: [
+      {
+        status: "implemented",
+        statusLabel: { pt: "Publicado", en: "Live" },
+        title: {
+          pt: "Layout responsivo 100% em CSS puro",
+          en: "100% pure CSS responsive layout",
+        },
+        problem: {
+          pt: "Entender profundamente Flexbox, Grid e media queries antes de abstrair com frameworks.",
+          en: "Mastering Flexbox, Grid, and media queries directly before abstracting with frameworks.",
+        },
+        decision: {
+          pt: "Construir toda a adaptação entre desktop, tablet e celular manualmente em responsive.css.",
+          en: "Author all desktop, tablet, and mobile adaptations manually in responsive.css.",
+        },
+        why: {
+          pt: "Consolidou domínio de layout nativo, aplicado depois nos projetos React e TypeScript.",
+          en: "Solidified native layout mastery later applied across React and TypeScript projects.",
+        },
+      },
+    ],
+    scope: {
+      implemented: [
+        {
+          pt: "Página inicial completa e responsiva no ar em site-filmes-plum.vercel.app",
+          en: "Complete responsive landing page live at site-filmes-plum.vercel.app",
+        },
+      ],
+      next: [
+        {
+          pt: "Otimização de imagens para WebP e melhoria de métricas Lighthouse",
+          en: "Converting legacy assets to WebP and optimizing Lighthouse metrics",
+        },
+      ],
+    },
+  },
+  {
+    slug: "mundo-rpg",
+    category: "frontend",
+    indexLabel: "07",
+    title: { pt: "Mundo RPG", en: "Mundo RPG" },
+    subtitle: { pt: "Portal mobile-first de recursos de RPG", en: "Mobile-first RPG asset portal" },
+    qualifier: {
+      pt: "Front-end Mobile-first · Swiper 11 + Vanilla JS",
+      en: "Mobile-first Front-end · Swiper 11 + Vanilla JS",
+    },
+    description: {
+      pt: "Site mobile-first para explorar mapas, itens e criaturas de RPG, com carrosséis infinitos por categoria, busca em barra fixa, acordeão de FAQ e formulário com máscaras.",
+      en: "Mobile-first site for browsing RPG maps, items, and creatures with category carousels, sticky search, FAQ accordion, and validated contact forms.",
+    },
+    cardSummary: {
+      pt: "Interface mobile-first com Swiper 11, busca na navbar, FAQ em acordeão e validação de formulário.",
+      en: "Mobile-first UI with Swiper 11 carousels, navbar search, FAQ accordion, and form validation.",
+    },
+    highlightValue: "100%",
+    highlightText: {
+      pt: "Projetado primeiro para telas móveis com carrosséis táteis Swiper 11 e interação completa em JavaScript.",
+      en: "Designed mobile-first with touch-friendly Swiper 11 carousels and Vanilla JS interactions.",
+    },
+    problemLine: {
+      pt: "Organizar catálogos visuais densos (mapas, itens e criaturas) de forma fluida em telas pequenas.",
+      en: "Organize dense visual catalogs (maps, items, creatures) smoothly on small screens.",
+    },
+    role: { pt: "100% Autoral · UI, Front-end & Lógica Completa", en: "100% Solo Built · UI, Front-end & Full Logic" },
+    platform: { pt: "Web Mobile-first (HTML + CSS + JS)", en: "Mobile-first Web (HTML + CSS + JS)" },
+    statusKind: "implemented",
+    statusLabel: { pt: "Implementado", en: "Implemented" },
+    tags: ["HTML", "CSS", "JavaScript"],
+    projectColor: "#754928",
+    image: null,
+    live: "",
+    repo: "https://github.com/ZiicoB/Mundo_RPG",
+    spine: {
+      problem: {
+        pt: "Vitrine com muitas categorias visuais perde usabilidade no celular quando tudo é empilhado em listas longas.",
+        en: "Multi-category visual showcases lose mobile usability when stacked into endless vertical lists.",
+      },
+      decision: {
+        pt: "Adotar abordagem mobile-first com Swiper 11 para navegação horizontal por categoria, alternador Mensal/Anual e FAQ interativo.",
+        en: "Adopt a mobile-first approach with Swiper 11 horizontal category sliders, billing toggles, and interactive FAQ.",
+      },
+      delivery: {
+        pt: "Páginas Home e Contato funcionais com modal de login, máscara de telefone e contador de caracteres.",
+        en: "Functional Home and Contact pages featuring login modal, phone mask, and character counter.",
+      },
+    },
+    origin: {
+      pt: "Construído para exercitar arquitetura mobile-first real, combinando navegação fixa com busca, carrosséis infinitos e formulários validados sem bibliotecas de estado.",
+      en: "Built to practice true mobile-first architecture, combining sticky search navigation, infinite sliders, and validated forms without state frameworks.",
+    },
+    flowSteps: [
+      {
+        step: "01",
+        title: { pt: "Exploração por Carrossel", en: "Carousel Exploration" },
+        detail: {
+          pt: "Mapas, itens e criaturas navegáveis por gesto de toque com Swiper 11.",
+          en: "Touch-navigable maps, items, and creatures powered by Swiper 11.",
+        },
+      },
+      {
+        step: "02",
+        title: { pt: "Planos & FAQ", en: "Plans & FAQ" },
+        detail: {
+          pt: "Alternador Mensal/Anual e acordeão de dúvidas com manipulação direta do DOM.",
+          en: "Monthly/Annual toggle and FAQ accordion driven by clean DOM state.",
+        },
+      },
+      {
+        step: "03",
+        title: { pt: "Contato Validado", en: "Validated Contact" },
+        detail: {
+          pt: "Página dedicada com máscara de telefone, validação e contagem de caracteres.",
+          en: "Dedicated contact page with phone input mask, validation, and character counter.",
+        },
+      },
+    ],
+    decisions: [
+      {
+        status: "implemented",
+        statusLabel: { pt: "Implementado", en: "Implemented" },
+        title: {
+          pt: "Fluxo mobile-first antes da expansão para desktop",
+          en: "Mobile-first CSS progression before desktop expansion",
+        },
+        problem: {
+          pt: "Adaptar layouts desktop para celular no final costuma gerar overflow horizontal e toques apertados.",
+          en: "Shrinking desktop layouts at the end often causes horizontal overflow and cramped touch targets.",
+        },
+        decision: {
+          pt: "Projetar espaçamento, botões e carrosséis primeiro para viewport móvel e escalar com breakpoints.",
+          en: "Design spacing, buttons, and carousels for mobile viewports first and scale upward.",
+        },
+        why: {
+          pt: "Garante conforto tátil no celular sem sacrificar densidade em telas maiores.",
+          en: "Guarantees comfortable touch ergonomics on phones without losing desktop density.",
+        },
+      },
+    ],
+    scope: {
+      implemented: [
+        {
+          pt: "Home mobile-first, página de contato com validação e modal de login",
+          en: "Mobile-first Home, validated contact page, and login modal",
+        },
+      ],
+      next: [
+        {
+          pt: "Publicação de build atualizado no GitHub Pages e páginas internas de catálogo",
+          en: "Publishing updated build to GitHub Pages and adding catalog detail views",
+        },
+      ],
+    },
+  },
+  {
+    slug: "lista-de-gastos",
+    category: "systems",
+    indexLabel: "08",
+    title: { pt: "Lista de Gastos", en: "Lista de Gastos" },
+    subtitle: { pt: "Finanças pessoais em Python (GUI + CLI)", en: "Personal finance in Python (GUI + CLI)" },
+    qualifier: {
+      pt: "CESAR School · Tkinter + PBKDF2 + Windows DPAPI + unittest",
+      en: "CESAR School · Tkinter + PBKDF2 + Windows DPAPI + unittest",
+    },
+    description: {
+      pt: "Aplicativo financeiro em Python com interface desktop Tkinter e modo CLI, autenticação via PBKDF2-HMAC-SHA256, sessão protegida por Windows DPAPI, precisão com Decimal e suíte unittest.",
+      en: "Python personal finance app with Tkinter desktop GUI and CLI mode, PBKDF2-HMAC-SHA256 auth, Windows DPAPI session protection, Decimal precision, and unittest suite.",
+    },
+    cardSummary: {
+      pt: "App Python (Tkinter + CLI) com PBKDF2-HMAC-SHA256, Windows DPAPI, Decimal e testes unittest.",
+      en: "Python app (Tkinter + CLI) with PBKDF2-HMAC-SHA256, Windows DPAPI, Decimal math, and unittest.",
+    },
+    highlightValue: "PBKDF2",
+    highlightText: {
+      pt: "Senhas com hash PBKDF2-HMAC-SHA256 + salt, token persistente via CryptProtectData (DPAPI) e cálculos em Decimal.",
+      en: "Passwords hashed with PBKDF2-HMAC-SHA256 + salt, session tokens via Windows DPAPI, and Decimal math.",
+    },
+    problemLine: {
+      pt: "Garantir segurança local, precisão monetária sem erros de ponto flutuante e usabilidade fora do terminal.",
+      en: "Ensure local credential security, exact currency math without float drift, and desktop usability.",
+    },
+    role: { pt: "100% Autoral · UI Tkinter, CLI & Back-end Python", en: "100% Solo Built · Tkinter UI, CLI & Python Back-end" },
+    platform: { pt: "Desktop Python 3.10+ (Tkinter & CLI)", en: "Desktop Python 3.10+ (Tkinter & CLI)" },
+    statusKind: "implemented",
+    statusLabel: { pt: "Implementado + Testado", en: "Implemented + Tested" },
+    tags: ["Python", "Authentication", "CSV"],
+    projectColor: "#195B56",
+    image: null,
+    live: "",
+    repo: "https://github.com/ZiicoB/Projeto_Lista_De_Gasto",
+    spine: {
+      problem: {
+        pt: "Projetos iniciais em CSV costumam salvar senhas em texto puro, sofrer erros de arredondamento com float e depender exclusivamente do CMD.",
+        en: "Basic CSV apps often store plaintext passwords, suffer float rounding bugs, and trap users in a terminal.",
+      },
+      decision: {
+        pt: "Implementar módulo de storage isolado com PBKDF2-HMAC-SHA256, proteção contra path traversal, Decimal e interface Tkinter na paleta Holst.",
+        en: "Implement an isolated storage layer with PBKDF2-HMAC-SHA256, path traversal guards, Decimal math, and a Tkinter GUI.",
+      },
+      delivery: {
+        pt: "Aplicação dual (Menu.py / --cli), máscara de moeda em tempo real, resumo anual de 12 meses e testes em tests/test_app.py.",
+        en: "Dual GUI/CLI app, live currency masking, 12-month annual breakdown, and automated tests in tests/test_app.py.",
+      },
+    },
+    origin: {
+      pt: "Originalmente desenvolvido como projeto avaliativo na CESAR School, evoluído para incluir interface desktop nativa sem console (ListaDeGastos.pyw), hardening de segurança e testes unitários completos.",
+      en: "Originally built for Python coursework at CESAR School, later evolved with a console-free desktop GUI (ListaDeGastos.pyw), security hardening, and unit tests.",
+    },
+    flowSteps: [
+      {
+        step: "01",
+        title: { pt: "Auth & Sessão DPAPI", en: "Auth & DPAPI Session" },
+        detail: {
+          pt: "Login validado com PBKDF2 + salt e opção Salvar login cifrada pelo DPAPI do Windows.",
+          en: "Login verified via salted PBKDF2 and optional persistent token sealed with Windows DPAPI.",
+        },
+      },
+      {
+        step: "02",
+        title: { pt: "Orçamento com Decimal", en: "Decimal Budget Engine" },
+        detail: {
+          pt: "Máscara monetária em reais, barra de progresso salarial e comparativo mensal/anual exato.",
+          en: "Live currency mask, salary progress bar, and exact monthly/annual comparisons via Decimal.",
+        },
+      },
+      {
+        step: "03",
+        title: { pt: "Suíte unittest", en: "unittest Suite" },
+        detail: {
+          pt: "Testes unitários e de fluxo validando persistência CSV, cálculos e segurança de caminhos.",
+          en: "Unit and flow tests verifying CSV persistence, financial math, and path traversal safety.",
+        },
+      },
+    ],
+    decisions: [
+      {
+        status: "implemented",
+        statusLabel: { pt: "Testado", en: "Tested" },
+        title: {
+          pt: "Precisão Decimal e proteção criptográfica usando apenas stdlib",
+          en: "Decimal precision and cryptographic protection using Python stdlib only",
+        },
+        problem: {
+          pt: "Dependências externas complicam a execução em ambientes acadêmicos e Windows sem pip.",
+          en: "External dependencies complicate execution in restricted environments without pip.",
+        },
+        decision: {
+          pt: "Usar apenas biblioteca padrão Python (tkinter, hashlib, decimal, csv, ctypes para DPAPI e unittest).",
+          en: "Rely strictly on Python standard library (tkinter, hashlib, decimal, csv, DPAPI via ctypes, unittest).",
+        },
+        why: {
+          pt: "Roda imediatamente em qualquer Python 3.10+ mantendo segurança e cálculos financeiros exatos.",
+          en: "Runs out-of-the-box on any Python 3.10+ while keeping security and currency math solid.",
+        },
+      },
+    ],
+    scope: {
+      implemented: [
+        {
+          pt: "Interface Tkinter + modo CLI (--cli), autenticação PBKDF2/DPAPI, resumo de 12 meses e testes unittest",
+          en: "Tkinter GUI + CLI mode (--cli), PBKDF2/DPAPI auth, 12-month overview, and unittest suite",
+        },
+      ],
+      next: [
+        {
+          pt: "Exportação de relatórios mensais em CSV/PDF e suporte multi-moeda",
+          en: "Monthly CSV/PDF report export and multi-currency support",
+        },
+      ],
+    },
+  },
+  {
+    slug: "biblioteca-de-livros",
+    category: "systems",
+    indexLabel: "09",
+    title: { pt: "Biblioteca de Livros", en: "Biblioteca de Livros" },
+    subtitle: { pt: "Catálogo pessoal em Python (GUI + CLI)", en: "Personal catalog in Python (GUI + CLI)" },
+    qualifier: {
+      pt: "Desktop Python · Tkinter + Atalhos + unittest",
+      en: "Python Desktop · Tkinter + Shortcuts + unittest",
+    },
+    description: {
+      pt: "Gerenciador de coleção de livros e lista de desejos em Python com interface Tkinter (capas, ordenação por coluna, categorias paginadas e atalhos), modo terminal e testes unitários.",
+      en: "Python owned-books & wish-list manager featuring a Tkinter GUI (covers, column sorting, paginated categories, keyboard shortcuts), terminal mode, and unit tests.",
+    },
+    cardSummary: {
+      pt: "Catálogo Python (Tkinter + CLI) com capas, ordenação por coluna, atalhos de teclado e unittest.",
+      en: "Python catalog (Tkinter + CLI) with book covers, sortable columns, shortcuts, and unittest.",
+    },
+    highlightValue: "07",
+    highlightText: {
+      pt: "Atalhos produtivos de teclado (Ctrl+N, Ctrl+E, Ctrl+F, Ctrl+M, F, Delete, Esc) na interface desktop.",
+      en: "Productivity keyboard shortcuts (Ctrl+N, Ctrl+E, Ctrl+F, Ctrl+M, F, Delete, Esc) in desktop GUI.",
+    },
+    problemLine: {
+      pt: "Organizar livros adquiridos e desejados com busca rápida, categorias customizadas e persistência CSV segura.",
+      en: "Organize owned and wish-list books with fast search, custom categories, and safe CSV persistence.",
+    },
+    role: { pt: "100% Autoral · UI Tkinter, CLI & Back-end Python", en: "100% Solo Built · Tkinter UI, CLI & Python Back-end" },
+    platform: { pt: "Desktop Python (Tkinter & CLI)", en: "Desktop Python (Tkinter & CLI)" },
+    statusKind: "implemented",
+    statusLabel: { pt: "Implementado + Testado", en: "Implemented + Tested" },
+    tags: ["Python", "CSV"],
+    projectColor: "#634473",
+    image: null,
+    live: "",
+    repo: "https://github.com/ZiicoB/Projeto_Biblioteca_de_livros",
+    spine: {
+      problem: {
+        pt: "Registros em CSV quebram facilmente com vírgulas em títulos/autores e menus de terminal travam com entradas inválidas.",
+        en: "CSV records easily break on commas inside titles/authors, and terminal menus fail on malformed input.",
+      },
+      decision: {
+        pt: "Normalizar leitura/escrita CSV preservando vírgulas, adicionar interface gráfica Tkinter com atalhos e cobrir regras centrais com unittest.",
+        en: "Harden CSV parsing preserving commas, build a shortcut-driven Tkinter GUI, and cover core flows with unittest.",
+      },
+      delivery: {
+        pt: "App com barra lateral retrátil, anexação de capas (PNG/JPG/GIF/BMP), transferência direta de Desejos para Meus Livros e manual em PDF.",
+        en: "App with collapsible sidebar, cover image attachment, one-key Wish-to-Owned transfer, and PDF manual.",
+      },
+    },
+    origin: {
+      pt: "Desenvolvido para a disciplina Fundamentos da Programação e expandido de um menu de terminal clássico para uma aplicação desktop completa com documentação, fluxograma e testes automatizados.",
+      en: "Created for Programming Fundamentals and expanded from a terminal script into a full desktop app with manual, flowchart, and automated tests.",
+    },
+    flowSteps: [
+      {
+        step: "01",
+        title: { pt: "Coleções Separadas", en: "Split Collections" },
+        detail: {
+          pt: "Meus Livros e Lista de Desejos integrados com transferência instantânea via Ctrl+M.",
+          en: "Owned Books and Wish List connected with instant transfer via Ctrl+M.",
+        },
+      },
+      {
+        step: "02",
+        title: { pt: "Filtros & Ordenação", en: "Filters & Sorting" },
+        detail: {
+          pt: "Busca por título/autor, filtro por categoria/favoritos e ordenação crescente/decrescente por coluna.",
+          en: "Title/author search, category & favorites filter, and ascending/descending column sorting.",
+        },
+      },
+      {
+        step: "03",
+        title: { pt: "Persistência & Testes", en: "Persistence & Tests" },
+        detail: {
+          pt: "Gravação CSV segura e validação via python -m unittest discover -s tests.",
+          en: "Safe CSV serialization verified via python -m unittest discover -s tests.",
+        },
+      },
+    ],
+    decisions: [
+      {
+        status: "implemented",
+        statusLabel: { pt: "Implementado", en: "Implemented" },
+        title: {
+          pt: "Modo dual GUI (--gui / Interface.py) + Terminal clássico",
+          en: "Dual GUI (--gui / Interface.py) + Classic Terminal mode",
+        },
+        problem: {
+          pt: "Manter compatibilidade com a avaliação em terminal sem limitar a experiência visual no desktop.",
+          en: "Keep compatibility with terminal evaluation while offering a richer desktop experience.",
+        },
+        decision: {
+          pt: "Isolar persistência e validações para serem compartilhadas tanto pela CLI quanto pela GUI Tkinter.",
+          en: "Isolate persistence and validation so both CLI and Tkinter GUI share the exact same rules.",
+        },
+        why: {
+          pt: "Evita duplicação de lógica e garante o mesmo comportamento nas duas interfaces.",
+          en: "Eliminates duplicated logic and keeps behavior identical across both interfaces.",
+        },
+      },
+    ],
+    scope: {
+      implemented: [
+        {
+          pt: "GUI Tkinter completa, modo CLI, gerenciamento paginado de categorias, capas e testes unitários",
+          en: "Full Tkinter GUI, CLI mode, paginated categories, book covers, and unit tests",
+        },
+      ],
+      next: [
+        {
+          pt: "Migração opcional de CSV para SQLite mantendo compatibilidade de importação",
+          en: "Optional SQLite backend migration while keeping CSV import compatibility",
+        },
+      ],
+    },
+  },
 ];
-
-export const PROJECTS: Record<ProjectKind, PortfolioProject[]> = {
-  company: [],
-  personal: [
-    {
-      slug: "morse-editor",
-      indexLabel: "01",
-      title: { pt: "Morse Editor", en: "Morse Editor" },
-      subtitle: { pt: "Editor de documentos", en: "Document editor", fr: "Éditeur de documents", es: "Editor de documentos" },
-      description: { pt: "Editor de texto offline para Windows com suporte a documentos do Office e leitura de PDF.", en: "An offline Windows editor for Office documents and PDF reading.", fr: "Éditeur hors ligne pour Windows, compatible avec les documents Office et la lecture de PDF.", es: "Editor sin conexión para Windows con soporte para documentos de Office y lectura de PDF." },
-      tags: ["Electron", "JavaScript"],
-      projectColor: "#50479A",
-      image: null, live: "",
-      repo: "https://github.com/ZiicoB/Morse-Editor-App",
-    },
-    featuredCase,
-    {
-      slug: "morse-chat-web",
-      indexLabel: "03",
-      title: { pt: "Morse Chat-Web", en: "Morse Chat-Web" },
-      subtitle: { pt: "Editor de mensagens", en: "Message composer", fr: "Éditeur de messages", es: "Editor de mensajes" },
-      description: { pt: "Compositor de mensagens do TottemCamp com menções, anexos e blocos de código.", en: "TottemCamp’s chat composer supports mentions, attachments and code blocks.", fr: "Éditeur de messages pour TottemCamp avec mentions, pièces jointes et blocs de code.", es: "Editor de mensajes de TottemCamp con menciones, archivos adjuntos y bloques de código." },
-      tags: ["TypeScript", "Shiki", "React"],
-      projectColor: "#146168",
-      image: null, live: "",
-      repo: "https://github.com/ZiicoB/Morse_Chat-web",
-    },
-    {
-      slug: "morse-forum",
-      indexLabel: "04",
-      title: { pt: "Morse Forum", en: "Morse Forum" },
-      subtitle: { pt: "Editor de publicações", en: "Forum post editor", fr: "Éditeur de publications", es: "Editor de publicaciones" },
-      description: { pt: "Biblioteca para escrever publicações no fórum do TottemCamp com tabelas, imagens e trechos de código.", en: "A library for writing TottemCamp forum posts with tables, images and code snippets.", fr: "Bibliothèque pour rédiger des publications du forum TottemCamp avec tableaux, images et extraits de code.", es: "Biblioteca para redactar publicaciones en el foro de TottemCamp con tablas, imágenes y fragmentos de código." },
-      tags: ["TypeScript", "Shiki"],
-      projectColor: "#254F82",
-      image: null, live: "",
-      repo: "https://github.com/ZiicoB/MorseJs_Forum",
-    },
-    {
-      slug: "camp-auditor",
-      indexLabel: "05",
-      title: { pt: "Camp_Auditor.Nv3", en: "Camp_Auditor.Nv3" },
-      subtitle: { pt: "Auditoria de projetos", en: "Project auditing", fr: "Audit de projets", es: "Auditoría de proyectos" },
-      description: {
-        pt: "Uma skill de auditoria que revisa código, interfaces, textos, planilhas, processos e instruções escritas para identificar riscos de segurança e outros possíveis problemas no projeto. Você escolhe entre dois modos: só avaliar ou avaliar e corrigir.",
-        en: "An auditing skill that reviews code, interfaces, text, spreadsheets, processes and written instructions to identify security risks and other potential project issues. Choose between two modes: review only or review and fix.",
-        fr: "Une skill d’audit qui examine le code, les interfaces, les textes, les feuilles de calcul, les processus et les consignes écrites pour repérer les risques de sécurité et d’autres problèmes éventuels dans un projet. Deux modes au choix : évaluer uniquement ou évaluer et corriger.",
-        es: "Una skill de auditoría que revisa código, interfaces, textos, hojas de cálculo, procesos e instrucciones escritas para detectar riesgos de seguridad y otros posibles problemas del proyecto. Puedes elegir entre dos modos: solo evaluar o evaluar y corregir.",
-      },
-      tags: ["QA"],
-      projectColor: "#485D38",
-      image: null, live: "",
-      repo: "",
-    },
-    {
-      slug: "site-filmes",
-      indexLabel: "06",
-      title: { pt: "Filmes+", en: "Filmes+" },
-      subtitle: { pt: "Página de streaming", en: "Streaming landing page", fr: "Page de streaming", es: "Página de streaming" },
-      description: { pt: "Página inicial responsiva de um serviço fictício de filmes e séries, adaptada para desktop, tablet e celular.", en: "A responsive landing page for a fictional streaming service, built for desktop, tablet and mobile.", fr: "Page d’accueil d’un service fictif de streaming, adaptée aux ordinateurs, tablettes et mobiles.", es: "Página de inicio de un servicio ficticio de streaming, adaptada a ordenadores, tabletas y móviles." },
-      tags: ["HTML", "CSS", "JavaScript"],
-      projectColor: "#773650",
-      image: null, live: "",
-      repo: "https://github.com/ZiicoB/Site_Filmes",
-    },
-    {
-      slug: "mundo-rpg",
-      indexLabel: "07",
-      title: { pt: "Mundo RPG", en: "Mundo RPG" },
-      subtitle: { pt: "Recursos de RPG", en: "RPG resources", fr: "Ressources de JDR", es: "Recursos de rol" },
-      description: { pt: "Site mobile-first para explorar mapas, itens e criaturas de RPG, com carrosséis por categoria.", en: "A mobile-first site for browsing RPG maps, items and creatures in category carousels.", fr: "Site pensé pour mobile pour explorer cartes, objets et créatures de jeu de rôle par catégorie.", es: "Sitio pensado para móviles que presenta mapas, objetos y criaturas de rol en carruseles por categoría." },
-      tags: ["HTML", "CSS", "JavaScript"],
-      projectColor: "#754928",
-      image: null, live: "",
-      repo: "https://github.com/ZiicoB/Mundo_RPG",
-    },
-    {
-      slug: "lista-de-gastos",
-      indexLabel: "08",
-      title: { pt: "Lista de Gastos", en: "Lista de Gastos" },
-      subtitle: { pt: "Finanças pessoais", en: "Personal finance", fr: "Finances personnelles", es: "Finanzas personales" },
-      description: { pt: "Aplicativo em Python para registrar despesas e comparar os gastos mensais e anuais com o salário.", en: "A Python app for tracking expenses and comparing monthly and annual spending with income.", fr: "Application Python pour suivre les dépenses mensuelles et annuelles par rapport au salaire.", es: "Aplicación en Python para registrar gastos y comparar el total mensual y anual con el salario." },
-      tags: ["Python", "CSV"],
-      projectColor: "#195B56",
-      image: null, live: "",
-      repo: "https://github.com/ZiicoB/Projeto_Lista_De_Gasto",
-    },
-    {
-      slug: "biblioteca-de-livros",
-      indexLabel: "09",
-      title: { pt: "Biblioteca de Livros", en: "Biblioteca de Livros" },
-      subtitle: { pt: "Biblioteca pessoal", en: "Personal library", fr: "Bibliothèque personnelle", es: "Biblioteca personal" },
-      description: { pt: "Catálogo em Python que separa os livros da coleção dos que estão na lista de desejos, com dados salvos em CSV.", en: "A Python catalog for keeping owned books and a wish list in separate collections, saved to CSV.", fr: "Catalogue Python pour séparer les livres possédés de la liste de souhaits, avec sauvegarde en CSV.", es: "Catálogo en Python que distingue la colección de libros de la lista de deseos y guarda los datos en CSV." },
-      tags: ["Python", "CSV"],
-      projectColor: "#634473",
-      image: null, live: "",
-      repo: "https://github.com/ZiicoB/Projeto_Biblioteca_de_livros",
-    },
-  ],
-};
 
 export const EXPERIENCE: ExperienceEntry[] = [
   {
     stage: "built",
-    project: "portfolio-profissional",
-    date: { pt: "2026", en: "2026", fr: "2026", es: "2026" },
-    title: { pt: "Portfólio profissional", en: "Professional portfolio", fr: "Portfolio professionnel", es: "Portafolio profesional" },
-    role: { pt: "Apresentação dos projetos em português e inglês.", en: "A showcase of my projects in Portuguese and English.", fr: "Présentation de mes projets en portugais et en anglais.", es: "Presentación de mis proyectos en portugués e inglés." },
-    description: { pt: "Reuni meus projetos em um catálogo com filtros e páginas de detalhes.", en: "I brought my projects together in a filterable catalog with individual case pages.", fr: "J’ai réuni mes projets dans un catalogue filtrable avec une fiche pour chacun.", es: "Reuní mis proyectos en un catálogo con filtros y fichas individuales." },
-    points: { pt: ["O desafio era manter títulos e controles alinhados quando as traduções ocupavam números diferentes de linhas.", "Passei a testar o layout com textos reais em cada idioma, em telas grandes e pequenas."], en: ["The challenge was keeping titles and controls aligned as translations wrapped differently.", "I learned to test layouts with actual copy in every language on both large and small screens."], fr: ["Le défi était d’aligner titres et commandes malgré les longueurs différentes des traductions.", "J’ai appris à tester la mise en page avec de vrais textes dans chaque langue, sur grand et petit écran."], es: ["El reto era alinear títulos y controles cuando las traducciones ocupaban distintas líneas.", "Aprendí a probar el diseño con textos reales en cada idioma, en pantallas grandes y pequeñas."] },
-    tech: ["React", "TypeScript", "CSS"],
+    project: "morse-chat-web",
+    date: { pt: "2026", en: "2026" },
+    title: { pt: "Bibliotecas Rich-Text Morse (Chat & Fórum)", en: "Morse Rich-Text Libraries (Chat & Forum)" },
+    role: {
+      pt: "100% Autoral · Front-end, arquitetura TypeScript e contrato back-end.",
+      en: "100% Solo Built · Front-end, TypeScript architecture & back-end contract.",
+    },
+    description: {
+      pt: "Projetei e construí do zero dois editores independentes (Morse Chat-Web e MorseJs_Forum) para o ecossistema TottemCamp, assumindo toda a camada de interface, sanitização e integração back-end.",
+      en: "Architected and built two standalone TypeScript editors (Morse Chat-Web and MorseJs_Forum) from scratch for TottemCamp, owning the entire UI layer, sanitization, and back-end integration.",
+    },
+    points: {
+      pt: [
+        "Implementei serialização ::tottem-rich:: com allowlist estrita, lazy-loading de Shiki e PDF.js e spoilers animados em <canvas> respeitando prefers-reduced-motion.",
+        "Garanti qualidade com ESLint strict, Stylelint (sem cores fixas) e testes round-trip em Vitest + jsdom.",
+      ],
+      en: [
+        "Implemented ::tottem-rich:: allowlist serialization, lazy-loaded Shiki & PDF.js, and <canvas> spoilers respecting prefers-reduced-motion.",
+        "Enforced quality with strict ESLint, zero-hardcoded-color Stylelint, and Vitest + jsdom round-trip tests.",
+      ],
+    },
+    tech: ["TypeScript", "React", "Shiki", "Vitest"],
   },
   {
     stage: "ongoing",
     project: "tottemcamp",
-    date: { pt: "2026 — em andamento", en: "2026 — ongoing", fr: "2026 — en cours", es: "2026 — en curso" },
-    title: { pt: "TottemCamp", en: "TottemCamp", fr: "TottemCamp", es: "TottemCamp" },
-    role: { pt: "Do editor de mensagens à integração com a API.", en: "From message editing to API integration.", fr: "De l’éditeur de messages à l’intégration de l’API.", es: "Del editor de mensajes a la integración de la API." },
-    description: { pt: "Trabalho em uma plataforma que reúne chat e fóruns por comunidade, com React, FastAPI e PostgreSQL.", en: "I work on a community chat and forum platform built with React, FastAPI and PostgreSQL.", fr: "Je travaille sur une plateforme communautaire de chat et de forums avec React, FastAPI et PostgreSQL.", es: "Trabajo en una plataforma de chat y foros por comunidad con React, FastAPI y PostgreSQL." },
-    points: { pt: ["Para preservar o contexto entre conversas, mantive o servidor e o canal ativo visíveis na navegação.", "Os testes de API com um banco isolado me ensinaram a verificar mudanças sem interferir nos dados em uso."], en: ["To preserve context between conversations, I kept the current server and channel visible in the navigation.", "API tests with an isolated database taught me to check changes independently of live data."], fr: ["Pour garder le contexte entre les conversations, j’ai conservé le serveur et le canal actifs dans la navigation.", "Les tests d’API avec une base isolée m’ont appris à vérifier les changements indépendamment des données utilisées."], es: ["Para mantener el contexto entre conversaciones, mantuve visibles el servidor y el canal activos.", "Las pruebas de la API con una base aislada me enseñaron a verificar cambios sin afectar los datos en uso."] },
-    tech: ["React", "FastAPI", "PostgreSQL"],
+    date: { pt: "2026 — em andamento", en: "2026 — ongoing" },
+    title: { pt: "TottemCamp & Portfólio", en: "TottemCamp & Portfolio" },
+    role: {
+      pt: "100% Autoral · Front-end, Design System e Back-end completo.",
+      en: "100% Solo Built · Front-end, Design System & Full Back-end.",
+    },
+    description: {
+      pt: "Desenvolvo integralmente — do front-end ao back-end — toda a plataforma de comunidades, fóruns e chat em React e TypeScript integrada a APIs FastAPI, PostgreSQL e Supabase (RLS).",
+      en: "Building 100% of the community chat and forum platform end-to-end — Front-end in React/TypeScript and Back-end in FastAPI, PostgreSQL, and Supabase (RLS).",
+    },
+    points: {
+      pt: [
+        "Estruturei 4 categorias dedicadas de servidor (Comunidades, Jogos & RPG, Escolar com proteção extra e Trabalho), personalização e acessibilidade com prévia ao vivo.",
+        "Implementei verificação de maioridade +18 sem retenção biométrica, desfoque automático em câmeras/telas, console global com RBAC/2FA e entrega de contato neste portfólio com Web3Forms + hCaptcha.",
+      ],
+      en: [
+        "Built 4 audience-scoped server categories (Communities, Gaming & RPG, Education with minor safeguards, and Work), UI personalization, and live-preview accessibility.",
+        "Implemented zero-retention 18+ age verification, auto-blur live stream moderation, RBAC/2FA global admin console, and Web3Forms + hCaptcha contact delivery in this portfolio.",
+      ],
+    },
+    tech: ["React", "TypeScript", "FastAPI", "PostgreSQL"],
   },
   {
     stage: "next",
-    date: { pt: "Próximos passos", en: "Next steps", fr: "Prochaines étapes", es: "Próximos pasos" },
-    title: { pt: "Atuação profissional", en: "Professional role", fr: "Objectif professionnel", es: "Desarrollo profesional" },
-    role: { pt: "Trabalho em equipe e aprendizado mobile.", en: "Teamwork and mobile development.", fr: "Travail en équipe et développement mobile.", es: "Trabajo en equipo y desarrollo móvil." },
-    description: { pt: "Meu objetivo é contribuir em uma equipe de desenvolvimento full stack e acompanhar um produto em uso.", en: "My goal is to contribute to a full-stack team and work on a product people use.", fr: "Mon objectif est de rejoindre une équipe full stack et de contribuer à un produit en usage.", es: "Mi objetivo es contribuir en un equipo full stack y trabajar en un producto en uso." },
-    points: { pt: ["Quero aprender desenvolvimento mobile e explorar como adaptar as interações da web para o toque."], en: ["I want to learn mobile development and explore how web interactions translate to touch."], fr: ["Je souhaite apprendre le développement mobile et adapter les interactions du web aux écrans tactiles."], es: ["Quiero aprender desarrollo móvil y adaptar las interacciones web al uso táctil."] },
-    tech: ["Full stack", "Mobile"],
+    date: { pt: "Próximo passo", en: "Next chapter" },
+    title: { pt: "Atuação em Produto & Engenharia", en: "Product & Engineering Teams" },
+    role: {
+      pt: "Desenvolvedor Front-end / Full Stack",
+      en: "Front-end / Full-Stack Developer",
+    },
+    description: {
+      pt: "Pronto para contribuir em times de produto construindo interfaces escaláveis, Design Systems, bibliotecas TypeScript e integrações back-end confiáveis.",
+      en: "Ready to contribute to product engineering teams building scalable interfaces, Design Systems, TypeScript libraries, and reliable back-end integrations.",
+    },
+    points: {
+      pt: [
+        "Foco principal em React, TypeScript, acessibilidade (WCAG 2.2), testes automatizados e experiência do usuário.",
+        "Autonomia ponta a ponta para modelar APIs REST, SQL e fluxos seguros quando a entrega exigir.",
+      ],
+      en: [
+        "Primary focus on React, TypeScript, accessibility (WCAG 2.2), automated testing, and user experience.",
+        "End-to-end autonomy to design REST APIs, SQL schemas, and secure workflows whenever needed.",
+      ],
+    },
+    tech: ["React", "TypeScript", "Accessibility", "Full stack"],
   },
 ];
 
 export const SKILLS: Record<SkillCategory, SkillEntry[]> = {
-  language: [
-    { name: "JavaScript", desc: { pt: "Interatividade", en: "Interactivity" }, level: 3 },
-    { name: "Python", desc: { pt: "Scripts e automação", en: "Scripting and automation" } },
-    { name: "TypeScript", desc: { pt: "Tipagem e escala", en: "Typing and scale" }, level: 3 },
-  ],
   frontend: [
-    { name: "HTML", desc: { pt: "Estrutura semântica", en: "Semantic structure" }, level: 5 },
-    { name: "CSS", desc: { pt: "Estilização e layout", en: "Styling and layout" }, level: 5 },
-    { name: "React", desc: { pt: "Componentes", en: "Components" }, level: 3 },
-    { name: "Tailwind CSS", desc: { pt: "Produtividade visual", en: "Visual productivity" }, level: 3 },
+    { name: "React", desc: { pt: "Arquitetura de componentes", en: "Component architecture" } },
+    { name: "TypeScript", desc: { pt: "Tipagem estrita e bibliotecas", en: "Strict typing & libraries" } },
+    { name: "HTML", desc: { pt: "Semântica e WCAG 2.2", en: "Semantics & WCAG 2.2" } },
+    { name: "CSS", desc: { pt: "Grid, tokens e micro-interações", en: "Grid, tokens & motion" } },
+    { name: "Tailwind CSS", desc: { pt: "Sistemas utilitários", en: "Utility systems" } },
+  ],
+  language: [
+    { name: "TypeScript", desc: { pt: "Front-end e SDKs", en: "Front-end & SDKs" } },
+    { name: "JavaScript", desc: { pt: "DOM, Web APIs e Electron", en: "DOM, Web APIs & Electron" } },
+    { name: "Python", desc: { pt: "APIs, desktop e automação", en: "APIs, desktop & automation" } },
   ],
   backend: [
-    { name: "Node.js", desc: { pt: "Serviços e scripts", en: "Services and scripts" }, level: 3 },
-    { name: "Express", desc: { pt: "APIs básicas", en: "Basic APIs" }, level: 3 },
-    { name: "FastAPI", desc: { pt: "APIs em Python", en: "Python APIs" } },
-    { name: "REST API", desc: { pt: "Integração", en: "Integration" }, level: 3 },
-    { name: "Autenticação", desc: { pt: "Fluxos de acesso", en: "Access flows" }, level: 2 },
+    { name: "FastAPI", desc: { pt: "APIs tipadas em Python", en: "Typed Python APIs" } },
+    { name: "Node.js", desc: { pt: "Serviços e tooling", en: "Services & tooling" } },
+    { name: "Express", desc: { pt: "Rotas e middlewares", en: "Routes & middlewares" } },
+    { name: "REST API", desc: { pt: "Contratos e integração", en: "Contracts & integration" } },
+    { name: "Autenticação", desc: { pt: "PBKDF2, DPAPI, RLS", en: "PBKDF2, DPAPI, RLS" } },
   ],
   database: [
-    { name: "PostgreSQL", desc: { pt: "Modelagem e consultas", en: "Modeling and queries" }, level: 3 },
-    { name: "MySQL", desc: { pt: "Persistência relacional", en: "Relational persistence" }, level: 3 },
-    { name: "MongoDB", desc: { pt: "Dados flexíveis", en: "Flexible data" }, level: 3 },
-    { name: "SQL", desc: { pt: "Consultas e filtros", en: "Queries and filters" }, level: 3 },
-  ],
-  dev: [
-    { name: "GitHub", desc: { pt: "Repositórios e colaboração", en: "Repositories and collaboration" }, level: 4 },
-    { name: "GitHub Desktop", desc: { pt: "Cliente de versionamento", en: "Desktop version control client" } },
-    { name: "n8n", desc: { pt: "Automação de fluxos", en: "Workflow automation" } },
-    { name: "Figma", desc: { pt: "Protótipos e UI", en: "Prototypes and UI" }, level: 3 },
-    { name: "Cloudflare", desc: { pt: "Deploy e entrega", en: "Deploy and delivery" }, level: 3 },
-    { name: "Docker", desc: { pt: "Ambientes", en: "Environments" }, level: 3 },
-  ],
-  ai: [
-    { name: "GPT", desc: { pt: "Modelos de linguagem da OpenAI", en: "OpenAI language models" } },
-    { name: "Claude", desc: { pt: "Modelos de linguagem da Anthropic", en: "Anthropic language models" } },
-    { name: "OpenAI API", desc: { pt: "Integrações com IA", en: "AI integrations" }, level: 3 },
-    { name: "Prompt Engineering", desc: { pt: "Fluxos e instruções", en: "Workflows and prompts" }, level: 3 },
-    { name: "LLM Tooling", desc: { pt: "Ferramentas de IA", en: "AI tools" }, level: 3 },
-    { name: "AI Assistants", desc: { pt: "Apoio ao desenvolvimento", en: "Development assistance" }, level: 3 },
+    { name: "PostgreSQL", desc: { pt: "Modelagem relacional e RLS", en: "Relational modeling & RLS" } },
+    { name: "MySQL", desc: { pt: "Persistência relacional", en: "Relational persistence" } },
+    { name: "MongoDB", desc: { pt: "Documentos flexíveis", en: "Flexible documents" } },
+    { name: "SQL", desc: { pt: "Consultas e RPCs", en: "Queries & RPCs" } },
   ],
   testing: [
-    { name: "Lighthouse", desc: { pt: "Qualidade e performance", en: "Quality and performance" }, level: 3 },
-    { name: "Playwright", desc: { pt: "Testes E2E", en: "E2E tests" }, level: 3 },
-    { name: "Vitest", desc: { pt: "Testes unitários", en: "Unit tests" }, level: 3 },
-    { name: "Jest", desc: { pt: "Cobertura básica", en: "Basic coverage" }, level: 3 },
+    { name: "Vitest", desc: { pt: "Testes unitários e jsdom", en: "Unit & jsdom tests" } },
+    { name: "Playwright", desc: { pt: "Testes E2E no navegador", en: "Browser E2E tests" } },
+    { name: "Jest", desc: { pt: "Testes automatizados JS/TS", en: "JS/TS test suites" } },
+    { name: "Lighthouse", desc: { pt: "Performance e acessibilidade", en: "Performance & a11y" } },
+  ],
+  dev: [
+    { name: "GitHub", desc: { pt: "CI/CD, Releases e Actions", en: "CI/CD, Releases & Actions" } },
+    { name: "Figma", desc: { pt: "Protótipos e handoff de UI", en: "Prototypes & UI handoff" } },
+    { name: "Cloudflare", desc: { pt: "Pages e entrega web", en: "Pages & web delivery" } },
+    { name: "Docker", desc: { pt: "Ambientes isolados", en: "Isolated environments" } },
+  ],
+  ai: [
+    { name: "OpenAI API", desc: { pt: "Integrações com LLMs", en: "LLM integrations" } },
+    { name: "n8n", desc: { pt: "Automação de fluxos", en: "Workflow automation" } },
+    { name: "Prompt Engineering", desc: { pt: "Fluxos estruturados", en: "Structured workflows" } },
+    { name: "LLM Tooling", desc: { pt: "Ferramentas assistidas por IA", en: "AI-assisted tooling" } },
   ],
 };
 
 export const TECH_CATEGORIES: Record<SkillCategory, { color: string; names: string[] }> = {
-  language: { color: "--skill-language", names: ["javascript", "js", "typescript", "ts", "python", "java", "c", "c++", "c#", "go", "golang", "rust", "php", "kotlin", "swift"] },
-  frontend: { color: "--skill-frontend", names: ["html", "html5", "css", "css3", "react", "react.js", "next.js", "vue", "angular", "svelte", "astro", "tailwind", "tailwind css", "bootstrap", "responsive", "front-end"] },
-  backend: { color: "--skill-backend", names: ["node.js", "nodejs", "express", "nestjs", "fastify", "spring boot", "django", "flask", "laravel", "rest api", "desktop"] },
-  database: { color: "--skill-database", names: ["postgresql", "postgres", "mysql", "sqlite", "mongodb", "redis", "mariadb", "supabase", "sql", "design system"] },
-  dev: { color: "--skill-dev", names: ["git", "github", "docker", "kubernetes", "vite", "webpack", "figma", "vs code", "visual studio code", "cloudflare", "vercel", "npm", "pnpm", "ui design", "ui / ux", "career"] },
-  testing: { color: "--skill-testing", names: ["jest", "vitest", "playwright", "cypress", "testing library", "lighthouse", "accessibility", "acessibilidade", "i18n", "teamwork"] },
-  ai: { color: "--skill-ai", names: ["openai api", "anthropic api", "langchain", "llamaindex", "prompt engineering", "llm tooling", "ai assistants", "concept", "web app", "growth"] },
+  language: {
+    color: "--skill-language",
+    names: ["javascript", "js", "typescript", "ts", "python", "java", "c", "c++", "c#", "go", "golang", "rust", "php", "kotlin", "swift", "csv"],
+  },
+  frontend: {
+    color: "--skill-frontend",
+    names: ["html", "html5", "css", "css3", "react", "react.js", "next.js", "vue", "angular", "svelte", "astro", "tailwind", "tailwind css", "bootstrap", "responsive", "front-end", "shiki", "swiper"],
+  },
+  backend: {
+    color: "--skill-backend",
+    names: ["node.js", "nodejs", "express", "nestjs", "fastapi", "fastify", "spring boot", "django", "flask", "laravel", "rest api", "authentication", "autenticação", "electron", "desktop"],
+  },
+  database: {
+    color: "--skill-database",
+    names: ["postgresql", "postgres", "mysql", "sqlite", "mongodb", "redis", "mariadb", "supabase", "sql", "design system"],
+  },
+  dev: {
+    color: "--skill-dev",
+    names: ["git", "github", "docker", "kubernetes", "vite", "webpack", "figma", "vs code", "cloudflare", "vercel", "npm", "pnpm", "ui design", "ui / ux", "full stack"],
+  },
+  testing: {
+    color: "--skill-testing",
+    names: ["jest", "vitest", "playwright", "cypress", "testing library", "lighthouse", "accessibility", "acessibilidade", "i18n", "qa"],
+  },
+  ai: {
+    color: "--skill-ai",
+    names: ["openai api", "anthropic api", "langchain", "llamaindex", "prompt engineering", "llm tooling", "ai assistants", "n8n", "concept", "web app"],
+  },
 };
 
 export const TECH_LOOKUP = new Map<string, SkillCategory>(
-  Object.entries(TECH_CATEGORIES).flatMap(([family, config]) => config.names.map((name): [string, SkillCategory] => [name, family as SkillCategory])),
+  Object.entries(TECH_CATEGORIES).flatMap(([family, config]) =>
+    config.names.map((name): [string, SkillCategory] => [name, family as SkillCategory]),
+  ),
 );
+
 export function techFamily(value: string): SkillCategory | "other" {
   return TECH_LOOKUP.get(value.trim().toLocaleLowerCase("en-US").replace(/\s+/g, " ")) ?? "other";
 }
-export function validLevel(level: number): 1 | 2 | 3 | 4 | 5 {
-  return (Number.isInteger(level) && level >= 1 && level <= 5 ? level : 1) as 1 | 2 | 3 | 4 | 5;
-}
+
 /** Resolves relative public asset paths cleanly across local dev (/) and GitHub Pages subpaths (/Portfolio/). */
 export function resolveAssetUrl(value: string): string {
   const trimmed = value.trim();
